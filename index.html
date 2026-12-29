@@ -369,10 +369,25 @@
 
     /* Theme */
     :root { color-scheme: dark; }
-    .theme-btn {
-      width: 100%; margin-bottom: 8px; padding: 9px 12px; border-radius: 8px; cursor: pointer;
-      background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 13px;
+    .theme-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
+    .theme-label { color: var(--muted); opacity: 0.5; transition: 0.3s; }
+    .theme-label.dark-label, .light .theme-label.light-label { color: var(--text); opacity: 1; }
+    .light .theme-label.dark-label { color: var(--muted); opacity: 0.5; }
+    .theme-switch {
+      position: relative; width: 62px; height: 34px; border: none; border-radius: 999px; cursor: pointer; flex-shrink: 0;
+      background: linear-gradient(#2b3358, #3b4574); transition: background 0.3s;
     }
+    .theme-knob {
+      position: absolute; top: 5px; left: 5px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+      transform: translateX(28px); transition: transform 0.3s;
+    }
+    .theme-dot { position: absolute; border-radius: 50%; background: #fff; transition: left 0.3s; }
+    .dot-big { width: 6px; height: 6px; top: 7px; left: 15px; }
+    .dot-small { width: 3px; height: 3px; top: 20px; left: 23px; }
+    .light .theme-switch { background: linear-gradient(#6f9dff, #8bb3ff); }
+    .light .theme-knob { transform: translateX(0); }
+    .light .dot-big { left: 46px; }
+    .light .dot-small { left: 39px; }
     :root.light {
       color-scheme: light;
       --bg: #f3f4f6; --sidebar: #ffffff; --card: #ffffff; --border: #dfe3e8; --text: #111827; --muted: #6b7280;
@@ -471,7 +486,15 @@
       </button>
 
       <div class="sidebar-footer">
-        <button type="button" id="theme-btn" class="theme-btn" onclick="toggleTheme()">☀️ Light Theme</button>
+        <div class="theme-row">
+          <span class="theme-label light-label">Light</span>
+          <button type="button" id="theme-btn" class="theme-switch" role="switch" aria-label="Dark theme" onclick="toggleTheme()">
+            <span class="theme-knob"></span>
+            <span class="theme-dot dot-big"></span>
+            <span class="theme-dot dot-small"></span>
+          </button>
+          <span class="theme-label dark-label">Dark</span>
+        </div>
         <button class="logout-btn" onclick="logout()">Logout</button>
       </div>
     </aside>
@@ -630,7 +653,7 @@
     // Theme browser mein yaad rehta hai
     function applyTheme(theme) {
       document.documentElement.classList.toggle('light', theme === 'light');
-      document.getElementById('theme-btn').innerText = theme === 'light' ? '🌙 Dark Theme' : '☀️ Light Theme';
+      document.getElementById('theme-btn').setAttribute('aria-checked', theme !== 'light');
       localStorage.setItem('theme', theme);
     }
 
