@@ -357,9 +357,10 @@
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
 
-    /* Actions column right side par (Customers aur Admin Menu) */
-    #tab-customers th:last-child, #tab-customers td:last-child,
-    #tab-menu th:last-child, #tab-menu td:last-child { text-align: right; width: 1%; white-space: nowrap; }
+    /* Actions column right side par, heading buttons ke shuru se */
+    #tab-orders th:last-child, #tab-customers th:last-child, #tab-menu th:last-child,
+    #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { width: 1%; white-space: nowrap; }
+    #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { text-align: right; }
 
     /* Responsive Mobile */
     @media (max-width: 960px) {
