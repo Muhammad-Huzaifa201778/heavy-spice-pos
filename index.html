@@ -1223,5 +1223,17 @@
       window.open(url, '_blank');
     }
   </script>
+<style id="hs-logo">
+  .brand-stack img { width: 130px; height: auto; }
+  .login-brand img { width: 80px; height: auto; background: none; border-radius: 0; }
+  .logo-l, :root.light .logo-d { display: none; }
+  :root.light .logo-l { display: block; }
+</style>
+<script>
+  const logos = '<img src="logo-dark.png" class="logo-d" alt="Heavy Spice"><img src="logo-light.png" class="logo-l" alt="Heavy Spice">';
+  document.querySelector('.brand-stack').innerHTML = logos;
+  document.querySelector('.login-brand img').outerHTML = logos;
+  document.querySelector('.brand-box').remove();
+</script>
 </body>
 </html>
