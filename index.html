@@ -226,7 +226,7 @@
     :root.light .theme-icon .icon-sun { display: block; }
     :root.light .theme-icon .icon-moon { display: none; }
 
-    /* Sidebar khula ho to logo poori chaurai wale box mein */
+    /* Full-width logo box when the sidebar is open */
     .sidebar.open .brand-btn { width: 100%; height: 56px; background: #232730; }
     .sidebar.open .brand-heavy { font-size: 19px; letter-spacing: 3px; }
     .sidebar.open .brand-spice { font-size: 18px; letter-spacing: 3px; }
@@ -560,7 +560,7 @@
         <span style="font-size:12px; color:var(--brand); font-weight:600;">POS Admin Login</span>
       </div>
     </div>
-    <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Admin Account se Login karein</p>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Log in with your admin account</p>
     <input type="email" id="login-email" placeholder="Admin Email" />
     <input type="password" id="login-pass" placeholder="Password" />
     <button class="btn" style="width:100%;" onclick="login()">Login</button>
@@ -572,7 +572,7 @@
     <!-- LEFT SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <button type="button" class="side-btn brand-btn" data-tip="Menu" aria-label="Sidebar kholein" onclick="toggleSidebar()">
+        <button type="button" class="side-btn brand-btn" data-tip="Menu" aria-label="Open sidebar" onclick="toggleSidebar()">
         <span class="brand-stack">
           <span class="brand-heavy">HEAVY</span>
           <span class="brand-spice">
@@ -614,7 +614,7 @@
       </button>
 
       <div class="sidebar-footer">
-        <button type="button" class="side-btn theme-icon" data-tip="Theme" aria-label="Theme badlein" onclick="toggleTheme()">
+        <button type="button" class="side-btn theme-icon" data-tip="Theme" aria-label="Change theme" onclick="toggleTheme()">
           <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
           <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
@@ -777,7 +777,7 @@
       <label class="field-label">Address</label>
       <input type="text" id="e-address" />
       <label class="field-label">Location Link</label>
-      <input type="text" id="e-link" placeholder="Google Maps link paste karein" />
+      <input type="text" id="e-link" placeholder="Paste Google Maps link" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button class="btn btn-secondary" onclick="closeEdit()">Cancel</button>
         <button class="btn btn-success" onclick="saveCustomer()">Save</button>
@@ -859,7 +859,7 @@
       name.placeholder = delivery ? 'Customer Name' : 'Walk-in Customer';
       if (!delivery) {
         const phone = document.getElementById('cust-phone');
-        // Delivery customer ki details Takeaway / Dine-in par na jayen
+        // Do not carry delivery customer details into Takeaway / Dine-in
         if (phone.value) name.value = '';
         phone.value = '';
         document.getElementById('cust-address').value = '';
@@ -1020,7 +1020,7 @@
       const name = document.getElementById('m-name').value.trim();
       const category = document.getElementById('m-cat').value.trim() || 'General';
       const price = Number(document.getElementById('m-price').value);
-      if (!name || !price) return alert('Name aur Price zaroori hai!');
+      if (!name || !price) return alert('Name and price are required!');
       await sb.from('menu_items').insert([{ name, category, price }]);
       document.getElementById('m-name').value = '';
       document.getElementById('m-price').value = '';
@@ -1059,7 +1059,7 @@
       showPreview();
     }
 
-    // Badi picture ko chota karo (max 500px) taake POS tez rahe
+    // Resize large pictures (max 500px) to keep the POS fast
     async function pickImage(input) {
       const file = input.files[0];
       if (!file) return;
@@ -1076,29 +1076,29 @@
         editingImage = canvas.toDataURL('image/jpeg', 0.8);
         showPreview();
       } catch {
-        alert('Ye file picture ke tor par nahi khul saki. JPG ya PNG try karein.');
+        alert('Could not open this file as a picture. Please try a JPG or PNG.');
       }
     }
 
     async function saveItem() {
       const price = Number(document.getElementById('i-price').value);
-      if (!price || price < 0) return alert('Sahi price likhein!');
+      if (!price || price < 0) return alert('Please enter a valid price!');
       const { data, error } = await sb.from('menu_items').update({ price, image_url: editingImage }).eq('id', editingItemId).select();
       if (error) return alert('Error: ' + error.message);
-      if (!data.length) return alert('Save nahi hua. Supabase mein update ki permission check karein.');
+      if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
       closeItemEdit();
       loadMenu();
     }
 
     async function deleteMenuItem(id) {
-      if (confirm('Is item ko delete karna hai?')) {
+      if (confirm('Delete this item?')) {
         await sb.from('menu_items').delete().eq('id', id);
         loadMenu();
       }
     }
 
     // --- CART & BILLING ---
-    // Picture cart / order mein save nahi hoti
+    // The picture is not saved with the cart / order
     function addToCartById(id) {
       const found = menuList.find(m => String(m.id) === id);
       if (!found) return;
@@ -1182,7 +1182,7 @@
     }
 
     async function completeOrder() {
-      if (cart.length === 0) return alert('Bill khali hai!');
+      if (cart.length === 0) return alert('The bill is empty!');
       const customer_name = document.getElementById('cust-name').value.trim() || 'Walk-in';
       const customer_phone = document.getElementById('cust-phone').value.trim();
       const customer_address = document.getElementById('cust-address').value.trim();
@@ -1214,7 +1214,7 @@
       loadPending();
     }
 
-    // --- PENDING ORDERS (POS ke left side) ---
+    // --- PENDING ORDERS (left side of POS) ---
     let pendingList = [];
     let openOrderId = null;
 
@@ -1222,7 +1222,7 @@
 
     function elapsed(date) {
       const min = Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000));
-      if (min < 1) return 'Abhi';
+      if (min < 1) return 'Just now';
       if (min < 60) return `${min} min`;
       return `${Math.floor(min / 60)} h ${min % 60} min`;
     }
@@ -1259,7 +1259,7 @@
       document.getElementById('order-detail').innerHTML =
         `<h3 style="margin-bottom:10px;">Order #${o.receipt_no}</h3>` +
         row('Time', new Date(o.created_at).toLocaleString()) +
-        row('Guzra hua waqt', elapsed(o.created_at)) +
+        row('Time elapsed', elapsed(o.created_at)) +
         row('Type', esc(o.order_type)) +
         row('Payment', esc(o.payment_method)) +
         row('Customer', esc(o.customer_name)) +
@@ -1280,15 +1280,15 @@
 
     async function handIn(id) {
       const o = pendingList.find(x => String(x.id) === id);
-      if (!o || !confirm(`Order #${o.receipt_no} hand in kar dein?`)) return;
+      if (!o || !confirm(`Order #${o.receipt_no} - mark as handed in?`)) return;
       const { data, error } = await sb.from('orders').update({ handed_at: new Date().toISOString() }).eq('id', id).select();
       if (error) return alert('Error: ' + error.message);
-      if (!data.length) return alert('Save nahi hua. Supabase mein update ki permission check karein.');
+      if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
       closeOrder();
       loadPending();
     }
 
-    // Waqt aur doosre device ke orders khud update hon
+    // Auto-refresh elapsed time and orders from other devices
     setInterval(() => {
       if (!document.getElementById('app-view').classList.contains('hidden')) loadPending();
     }, 15000);
@@ -1318,7 +1318,7 @@
     }
 
     async function deleteOrder(id) {
-      if (confirm('Is order ko permanently delete karna hai?')) {
+      if (confirm('Permanently delete this order?')) {
         await sb.from('orders').delete().eq('id', id);
         loadOrders();
         loadPending();
@@ -1386,7 +1386,7 @@
     }
 
     async function deleteCustomer(id) {
-      if (confirm('Customer delete karna hai?')) {
+      if (confirm('Delete this customer?')) {
         await sb.from('customers').delete().eq('id', id);
         loadCustomers();
       }
