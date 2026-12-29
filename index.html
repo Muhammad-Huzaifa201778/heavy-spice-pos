@@ -249,7 +249,10 @@
     }
     .field-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
     .cart-list {
-      max-height: 210px;
+      flex: 1 0 140px;
+      height: 140px;
+      display: flex;
+      flex-direction: column;
       overflow-y: auto;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -276,6 +279,21 @@
       cursor: pointer;
       font-weight: 700;
     }
+
+    .cart-empty { margin: auto; color: var(--muted); font-size: 13px; }
+    .discount-head { display: flex; justify-content: space-between; align-items: center; }
+    .disc-btns { display: flex; gap: 4px; }
+    .disc-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .disc-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .bill-summary {
       margin-top: auto;
@@ -439,8 +457,14 @@
           </div>
 
           <div>
-            <label class="field-label">Discount Amount (PKR)</label>
-            <input type="number" id="discount" value="0" min="0" oninput="renderCart()" />
+            <div class="discount-head">
+              <label class="field-label" id="discount-label">Discount Amount (PKR)</label>
+              <div class="disc-btns">
+                <button type="button" class="disc-btn active" id="disc-pkr" onclick="setDiscountType('pkr')">PKR</button>
+                <button type="button" class="disc-btn" id="disc-percent" onclick="setDiscountType('percent')">%</button>
+              </div>
+            </div>
+            <input type="number" id="discount" value="0" min="0" oninput="saveDiscount(); renderCart()" />
           </div>
 
           <div id="cart-items" class="cart-list"></div>
@@ -665,6 +689,30 @@
       renderCart();
     }
 
+    let discountType = 'pkr';
+
+    function setDiscountType(type) {
+      discountType = type;
+      document.getElementById('disc-pkr').classList.toggle('active', type === 'pkr');
+      document.getElementById('disc-percent').classList.toggle('active', type === 'percent');
+      document.getElementById('discount-label').innerText =
+        type === 'percent' ? 'Discount Percentage (%)' : 'Discount Amount (PKR)';
+      saveDiscount();
+      renderCart();
+    }
+
+    function saveDiscount() {
+      localStorage.setItem('discountType', discountType);
+      localStorage.setItem('discountValue', document.getElementById('discount').value);
+    }
+
+    // Discount hamesha rupees mein return hota hai, subtotal se zyada nahi
+    function getDiscount(subtotal) {
+      const value = Math.max(0, Number(document.getElementById('discount').value) || 0);
+      const amount = discountType === 'percent' ? Math.round(subtotal * Math.min(value, 100) / 100) : value;
+      return Math.min(amount, subtotal);
+    }
+
     function renderCart() {
       const el = document.getElementById('cart-items');
       let subtotal = 0;
@@ -683,10 +731,10 @@
             </div>
           </div>
         `;
-      }).join('') || '<p style="color:var(--muted); font-size:13px; text-align:center; padding:12px 0;">Cart khali hai</p>';
+      }).join('') || '<p class="cart-empty">Cart is empty</p>';
 
-      const discount = Number(document.getElementById('discount').value) || 0;
-      const total = Math.max(0, subtotal - discount);
+      const discount = getDiscount(subtotal);
+      const total = subtotal - discount;
       document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal}`;
       document.getElementById('cart-discount').innerText = `- Rs. ${discount}`;
       document.getElementById('cart-total').innerText = `Rs. ${total}`;
@@ -698,9 +746,9 @@
       const customer_phone = document.getElementById('cust-phone').value.trim();
       const order_type = document.getElementById('order-type').value;
       const payment_method = document.getElementById('pay-method').value;
-      const discount = Number(document.getElementById('discount').value) || 0;
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-      const total = Math.max(0, subtotal - discount);
+      const discount = getDiscount(subtotal);
+      const total = subtotal - discount;
 
       if (customer_phone) {
         await sb.from('customers').upsert([{ name: customer_name, phone: customer_phone }], { onConflict: 'phone' });
@@ -716,7 +764,6 @@
       cart = [];
       document.getElementById('cust-name').value = '';
       document.getElementById('cust-phone').value = '';
-      document.getElementById('discount').value = 0;
       renderCart();
       loadOrders();
       loadCustomers();
@@ -802,6 +849,10 @@
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
+
+    // Pichla discount wapas load karo
+    document.getElementById('discount').value = localStorage.getItem('discountValue') ?? 0;
+    setDiscountType(localStorage.getItem('discountType') || 'pkr');
   </script>
 </body>
 </html>
