@@ -283,6 +283,8 @@
     #discount { appearance: textfield; -moz-appearance: textfield; }
     #discount::-webkit-outer-spin-button,
     #discount::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .order-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .order-btns .disc-btn { padding: 9px 4px; }
     .cart-empty { margin: auto; color: var(--muted); font-size: 13px; }
     .discount-head { display: flex; justify-content: space-between; align-items: center; }
     .disc-btns { display: flex; gap: 4px; }
@@ -431,32 +433,33 @@
         <aside class="cart-pane">
           <h3 style="font-size:17px; margin-bottom:2px;">Current Bill</h3>
 
-          <div>
-            <label class="field-label">Customer Name</label>
-            <input type="text" id="cust-name" placeholder="Walk-in Customer (Optional)" />
+          <div class="order-btns">
+            <button type="button" class="disc-btn order-btn active" data-type="Takeaway" onclick="setOrderType('Takeaway')">Takeaway</button>
+            <button type="button" class="disc-btn order-btn" data-type="Dine-in" onclick="setOrderType('Dine-in')">Dine-in</button>
+            <button type="button" class="disc-btn order-btn" data-type="Delivery" onclick="setOrderType('Delivery')">Delivery</button>
           </div>
 
           <div>
+            <label class="field-label">Customer Name</label>
+            <input type="text" id="cust-name" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" />
+          </div>
+
+          <div id="phone-box" class="hidden">
             <label class="field-label">Contact Number</label>
             <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" />
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <label class="field-label">Order Type</label>
-              <select id="order-type">
-                <option>Takeaway</option>
-                <option>Dine-in</option>
-                <option>Delivery</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label">Payment Method</label>
-              <select id="pay-method">
-                <option>Cash</option>
-                <option>Online</option>
-              </select>
-            </div>
+          <div id="address-box" class="hidden">
+            <label class="field-label">Address</label>
+            <input type="text" id="cust-address" placeholder="Delivery Address" />
+          </div>
+
+          <div>
+            <label class="field-label">Payment Method</label>
+            <select id="pay-method">
+              <option>Cash</option>
+              <option>Online</option>
+            </select>
           </div>
 
           <div>
@@ -692,6 +695,25 @@
       renderCart();
     }
 
+    let orderType = 'Takeaway';
+    const WALK_IN = 'Walk-in Customer';
+
+    function setOrderType(type) {
+      orderType = type;
+      document.querySelectorAll('.order-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+      const delivery = type === 'Delivery';
+      document.getElementById('phone-box').classList.toggle('hidden', !delivery);
+      const name = document.getElementById('cust-name');
+      document.getElementById('address-box').classList.toggle('hidden', !delivery);
+      if (!delivery) {
+        name.value = WALK_IN;
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-address').value = '';
+      } else if (!name.value) {
+        name.value = WALK_IN;
+      }
+    }
+
     let discountType = 'pkr';
 
     function setDiscountType(type) {
@@ -747,7 +769,8 @@
       if (cart.length === 0) return alert('Bill khali hai!');
       const customer_name = document.getElementById('cust-name').value.trim() || 'Walk-in';
       const customer_phone = document.getElementById('cust-phone').value.trim();
-      const order_type = document.getElementById('order-type').value;
+      const order_type = orderType;
+      const customer_address = document.getElementById('cust-address').value.trim();
       const payment_method = document.getElementById('pay-method').value;
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
       const discount = getDiscount(subtotal);
@@ -758,15 +781,17 @@
       }
 
       const { data, error } = await sb.from('orders').insert([{
-        customer_name, customer_phone, order_type, payment_method, discount, total, items: cart
+        customer_name, customer_phone, order_type, payment_method, discount, total, items: cart, ...(customer_address && { customer_address })
       }]).select().single();
 
       if (error) return alert('Error: ' + error.message);
 
       printReceipt(data);
       cart = [];
-      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-name').value = WALK_IN;
+      document.getElementById('cust-address').value = '';
       document.getElementById('cust-phone').value = '';
+      setOrderType(orderType);
       renderCart();
       loadOrders();
       loadCustomers();
@@ -788,8 +813,8 @@
           <td>${o.order_type} / ${o.payment_method}</td>
           <td><strong>Rs. ${o.total}</strong></td>
           <td>
-            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o)})'>Print</button>
-            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o)})'>WhatsApp</button>
+            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o).replace(/'/g, '&#39;')})'>Print</button>
+            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>
             <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
           </td>
         </tr>
@@ -832,6 +857,7 @@
         <div class="r-center"><strong>HEAVY SPICE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
         <div class="r-line"></div>
         <div>Cust: ${o.customer_name} ${o.customer_phone ? '(' + o.customer_phone + ')' : ''}</div>
+        ${o.customer_address ? `<div>Address: ${o.customer_address}</div>` : ''}
         <div>Type: ${o.order_type} | Pay: ${o.payment_method}</div>
         <div class="r-line"></div>
         ${itemsHtml}
@@ -847,11 +873,13 @@
     // --- WHATSAPP RECEIPT ---
     function sendWhatsApp(o) {
       const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
-      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
+      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n${o.customer_address ? `Address: ${o.customer_address}\n` : ''}\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
       const phone = (o.customer_phone || '').replace(/^0/, '92');
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
+
+    setOrderType(orderType);
 
     // Pichla discount wapas load karo
     document.getElementById('discount').value = localStorage.getItem('discountValue') ?? 0;
