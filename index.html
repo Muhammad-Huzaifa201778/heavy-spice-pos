@@ -95,7 +95,8 @@
     .sidebar-top {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-height: 44px;
       margin-bottom: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -108,25 +109,38 @@
     .sidebar:not(.open) .brand-stack { display: none; }
 
     .brand-stack {
+      flex: 1;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
       line-height: 1;
       user-select: none;
     }
     .brand-heavy {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 1px;
       color: #facc15;
+      text-align: center;
     }
     .brand-spice {
-      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       color: var(--text);
       margin-top: 2px;
     }
-    .brand-spice .chilli-i { color: #ef4444; }
+    .brand-chilli {
+      width: 9px;
+      height: 16px;
+      margin: 0 1px;
+      flex-shrink: 0;
+      transform: translateY(-0.5px) rotate(-6deg);
+    }
 
     .side-btn {
       width: 48px;
@@ -567,9 +581,18 @@
         <button type="button" class="side-btn burger" data-tip="Menu" aria-label="Sidebar kholein" onclick="toggleSidebar()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
-        <div class="brand-stack">
+        <div class="brand-stack" aria-label="Heavy Spice">
           <span class="brand-heavy">HEAVY</span>
-          <span class="brand-spice">SP<span class="chilli-i">I</span>CE</span>
+          <span class="brand-spice">
+            SP
+            <svg class="brand-chilli" viewBox="0 0 24 48" aria-hidden="true">
+              <path d="M12 2 C11 6, 13 8, 12 11" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <path d="M8.5 11.5 C11 10, 14.5 10.5, 16.5 12.5 C14 13, 11.5 13, 8.5 11.5 Z" fill="#15803d"/>
+              <path d="M9.5 12 C15.5 12, 19.5 18.5, 17.5 28.5 C15.8 36.8, 11.5 42.5, 5.5 46 C8.5 40.5, 10.5 34.5, 10.2 27.5 C9.9 21.5, 7.2 16.5, 9.5 12 Z" fill="#dc2626"/>
+              <path d="M13.2 15.5 C15.4 19, 15.5 24.5, 13.8 30.5" stroke="#fca5a5" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.65"/>
+            </svg>
+            CE
+          </span>
         </div>
       </div>
 
@@ -1223,17 +1246,5 @@
       window.open(url, '_blank');
     }
   </script>
-<style id="hs-logo">
-  .brand-stack img { width: 130px; height: auto; }
-  .login-brand img { width: 80px; height: auto; background: none; border-radius: 0; }
-  .logo-l, :root.light .logo-d { display: none; }
-  :root.light .logo-l { display: block; }
-</style>
-<script>
-  const logos = '<img src="logo-dark.png" class="logo-d" alt="Heavy Spice"><img src="logo-light.png" class="logo-l" alt="Heavy Spice">';
-  document.querySelector('.brand-stack').innerHTML = logos;
-  document.querySelector('.login-brand img').outerHTML = logos;
-  document.querySelector('.brand-box').remove();
-</script>
 </body>
 </html>
