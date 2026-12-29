@@ -6,46 +6,325 @@
   <title>Heavy Spice - Online POS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --accent: #f97316; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; --success: #22c55e; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    :root {
+      --bg: #0f1115;
+      --sidebar: #16181d;
+      --card: #1d2026;
+      --border: #2c313a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;   /* Add to Cart indigo */
+      --brand: #f97316;    /* Heavy Spice orange */
+      --green: #16a34a;    /* Complete Sale green */
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
-    
-    /* Layout */
-    header { background: var(--card); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    header h1 { margin: 0; font-size: 20px; color: var(--accent); }
-    nav button { background: transparent; border: 1px solid #334155; color: var(--text); padding: 8px 14px; margin-left: 6px; border-radius: 6px; cursor: pointer; }
-    nav button.active, nav button:hover { background: var(--accent); border-color: var(--accent); }
-    .container { padding: 16px; max-width: 1200px; margin: auto; }
-    
+
     /* Login */
-    .login-box { max-width: 360px; margin: 100px auto; background: var(--card); padding: 24px; border-radius: 12px; border: 1px solid #334155; }
-    input, select { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: var(--text); }
-    .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .btn-sm { padding: 6px 10px; font-size: 13px; }
+    .login-box {
+      max-width: 360px;
+      margin: 100px auto;
+      background: var(--sidebar);
+      padding: 28px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .login-brand img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #fff; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 4px 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
     .btn-danger { background: var(--danger); }
-    .btn-success { background: var(--success); }
-    .btn-secondary { background: #334155; }
-    
-    /* POS Grid */
-    .pos-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-    @media (max-width: 800px) { .pos-grid { grid-template-columns: 1fr; } }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .menu-card { background: var(--card); padding: 14px; border-radius: 10px; border: 1px solid #334155; cursor: pointer; transition: 0.15s; }
-    .menu-card:hover { border-color: var(--accent); }
-    .menu-card .price { color: var(--accent); font-weight: bold; margin-top: 6px; }
-    
-    .panel { background: var(--card); padding: 16px; border-radius: 10px; border: 1px solid #334155; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; }
+    .btn-success { background: var(--green); }
+    .btn-secondary { background: #2c313a; }
+
+    /* 3-Column App Shell */
+    .pos-shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .brand-box img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .brand-name { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--brand); font-weight: 600; }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 10px 6px;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #d1d5db;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { background: #232730; color: #fff; }
+    .nav-btn.active { background: #2a2f3a; color: #fff; font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .logout-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #f87171;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .logout-btn:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }
+
+    /* Main Content Area */
+    .main-area {
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    /* POS View: Products + Right Checkout */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 100vh;
+    }
+    .products-pane {
+      padding: 20px 24px;
+    }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.15s;
+    }
+    .menu-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .item-img {
+      width: 100%;
+      height: 110px;
+      background: #272b35;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .item-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .item-cat { font-size: 11px; color: var(--muted); }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--brand); margin-bottom: 2px; }
+    .add-cart-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .add-cart-btn:hover { opacity: 0.92; }
+
+    /* Right Checkout Panel */
+    .cart-pane {
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .field-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
+    .cart-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 0;
+      margin: 4px 0;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #232730;
+      font-size: 13px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      background: #2c313a;
+      color: #fff;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .bill-summary {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .sum-row { display: flex; justify-content: space-between; color: #d1d5db; }
+    .sum-row.discount { color: #f87171; }
+    .sum-row.final {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+    }
+    .complete-sale-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .complete-sale-btn:hover { opacity: 0.92; }
+
+    /* Other Tabs (Orders, Customers, Admin Menu) */
+    .panel-wrap { padding: 24px; }
+    .panel {
+      background: var(--sidebar);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; }
-    
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+
+    /* Responsive Mobile */
+    @media (max-width: 960px) {
+      .pos-shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .pos-layout { grid-template-columns: 1fr; }
+      .cart-pane { position: relative; height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+
     /* Thermal Receipt Print Styles (58mm / 80mm) */
     #print-area { display: none; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
-      #print-area { display: block; position: absolute; left: 0; top: 0; width: 58mm; color: #000; background: #fff; font-family: monospace; font-size: 12px; padding: 4px; }
+      #print-area {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 58mm;
+        color: #000;
+        background: #fff;
+        font-family: monospace;
+        font-size: 12px;
+        padding: 4px;
+      }
       .r-center { text-align: center; }
       .r-line { border-top: 1px dashed #000; margin: 6px 0; }
       .r-row { display: flex; justify-content: space-between; }
@@ -56,107 +335,158 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-view" class="login-box">
-    <h2 style="margin-top:0; color:var(--accent);">Heavy Spice POS</h2>
-    <p style="color:var(--muted); font-size:14px;">Admin Account se Login karein</p>
+    <div class="login-brand">
+      <img src="logo.png" alt="Heavy Spice Logo" onerror="this.style.display='none'" />
+      <div>
+        <h2 style="margin:0; font-size:20px; color:#fff;">Heavy Spice</h2>
+        <span style="font-size:12px; color:var(--brand); font-weight:600;">POS Admin Login</span>
+      </div>
+    </div>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Admin Account se Login karein</p>
     <input type="email" id="login-email" placeholder="Admin Email" />
     <input type="password" id="login-pass" placeholder="Password" />
     <button class="btn" style="width:100%;" onclick="login()">Login</button>
-    <p id="login-err" style="color:var(--danger); font-size:13px;"></p>
+    <p id="login-err" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="app-view" class="hidden">
-    <header>
-      <h1>🔥 Heavy Spice POS</h1>
-      <nav>
-        <button id="nav-pos" class="active" onclick="showTab('pos')">Billing</button>
-        <button id="nav-orders" onclick="showTab('orders')">Orders & Receipts</button>
-        <button id="nav-customers" onclick="showTab('customers')">Customers</button>
-        <button id="nav-menu" onclick="showTab('menu')">Admin Menu</button>
-        <button onclick="logout()" style="border-color:var(--danger); color:var(--danger);">Logout</button>
-      </nav>
-    </header>
-
-    <div class="container">
-      <!-- TAB 1: BILLING / POS -->
-      <div id="tab-pos" class="pos-grid">
+  <!-- MAIN APP SHELL -->
+  <div id="app-view" class="pos-shell hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <img src="logo.png" alt="Heavy Spice Logo" onerror="this.style.display='none'" />
         <div>
-          <h3 style="margin-top:0;">Menu Items</h3>
-          <div id="pos-menu" class="menu-grid"></div>
+          <div class="brand-name">Heavy Spice</div>
+          <div class="brand-sub">Point of Sale</div>
         </div>
-        <div class="panel">
-          <h3 style="margin-top:0;">Current Bill</h3>
-          <div id="cart-items"></div>
-          <div style="margin-top:12px;">
-            <input type="text" id="cust-name" placeholder="Customer Name (Optional)" />
-            <input type="text" id="cust-phone" placeholder="WhatsApp / Phone (e.g. 0300...)" />
-            <div style="display:flex; gap:8px;">
+      </div>
+
+      <div class="nav-label">Platform</div>
+      <button id="nav-pos" class="nav-btn active" onclick="showTab('pos')">Billing / POS</button>
+
+      <div class="nav-label">Management</div>
+      <button id="nav-orders" class="nav-btn" onclick="showTab('orders')">Orders & Receipts</button>
+      <button id="nav-customers" class="nav-btn" onclick="showTab('customers')">Customers</button>
+      <button id="nav-menu" class="nav-btn" onclick="showTab('menu')">Admin Menu</button>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- TAB 1: BILLING / POS -->
+      <div id="tab-pos" class="pos-layout">
+        <section class="products-pane">
+          <div class="page-title">Products</div>
+          <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
+          <div id="pos-menu" class="menu-grid"></div>
+        </section>
+
+        <aside class="cart-pane">
+          <h3 style="font-size:17px; margin-bottom:2px;">Current Bill</h3>
+
+          <div>
+            <label class="field-label">Customer Name</label>
+            <input type="text" id="cust-name" placeholder="Walk-in Customer (Optional)" />
+          </div>
+
+          <div>
+            <label class="field-label">WhatsApp / Phone</label>
+            <input type="text" id="cust-phone" placeholder="e.g. 0300..." />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="field-label">Order Type</label>
               <select id="order-type">
                 <option>Takeaway</option>
                 <option>Dine-in</option>
                 <option>Delivery</option>
               </select>
+            </div>
+            <div>
+              <label class="field-label">Payment Method</label>
               <select id="pay-method">
                 <option>Cash</option>
                 <option>QR / Online</option>
               </select>
             </div>
-            <input type="number" id="discount" placeholder="Discount (PKR)" value="0" oninput="renderCart()" />
           </div>
-          <h3 id="cart-total" style="margin:8px 0;">Total: Rs. 0</h3>
-          <button class="btn btn-success" style="width:100%;" onclick="completeOrder()">Save Order & Receipt</button>
+
+          <div>
+            <label class="field-label">Discount Amount (PKR)</label>
+            <input type="number" id="discount" value="0" min="0" oninput="renderCart()" />
+          </div>
+
+          <div id="cart-items" class="cart-list"></div>
+
+          <div class="bill-summary">
+            <div class="sum-row"><span>Subtotal:</span><span id="cart-subtotal">Rs. 0</span></div>
+            <div class="sum-row discount"><span>Discount:</span><span id="cart-discount">- Rs. 0</span></div>
+            <div class="sum-row final"><span>Final Total:</span><span id="cart-total">Rs. 0</span></div>
+            <button class="complete-sale-btn" onclick="completeOrder()">Complete Sale</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- TAB 2: ORDERS & RECEIPTS -->
+      <div id="tab-orders" class="panel-wrap hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3 style="margin:0;">Previous Orders & Receipts</h3>
+            <input type="text" id="search-order" placeholder="Search Receipt # or Phone..." style="width:260px; margin:0;" oninput="loadOrders()" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Type/Pay</th><th>Total</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- TAB 2: PREVIOUS ORDERS & RECEIPTS -->
-      <div id="tab-orders" class="panel hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 style="margin:0;">Previous Orders & Receipts</h3>
-          <input type="text" id="search-order" placeholder="Search Receipt # or Phone..." style="width:240px; margin:0;" oninput="loadOrders()" />
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Type/Pay</th><th>Total</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="orders-tbody"></tbody>
-          </table>
+      <!-- TAB 3: CUSTOMERS -->
+      <div id="tab-customers" class="panel-wrap hidden">
+        <div class="panel">
+          <h3 style="margin-top:0;">Customers Database</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Actions</th></tr></thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- TAB 3: CUSTOMERS DATABASE -->
-      <div id="tab-customers" class="panel hidden">
-        <h3 style="margin-top:0;">Customers Database</h3>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>Name</th><th>Phone</th><th>Actions</th></tr></thead>
-            <tbody id="customers-tbody"></tbody>
-          </table>
+      <!-- TAB 4: ADMIN MENU -->
+      <div id="tab-menu" class="panel-wrap hidden">
+        <div class="panel">
+          <h3 style="margin-top:0;">Admin Menu Manager</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
+            <input type="text" id="m-cat" placeholder="Category (Burgers/Fries)" style="flex:1; margin:0;" />
+            <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
+            <button class="btn" onclick="addMenuItem()">+ Add Item</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody id="admin-menu-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-
-      <!-- TAB 4: ADMIN MENU MANAGER -->
-      <div id="tab-menu" class="panel hidden">
-        <h3 style="margin-top:0;">Admin Menu Manager</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
-          <input type="text" id="m-cat" placeholder="Category (Burgers/Fries)" style="flex:1; margin:0;" />
-          <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
-          <button class="btn" onclick="addMenuItem()">+ Add Item</button>
-        </div>
-        <table>
-          <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
-          <tbody id="admin-menu-tbody"></tbody>
-        </table>
-      </div>
-    </div>
+    </main>
   </div>
 
   <!-- THERMAL PRINT RECEIPT AREA -->
   <div id="print-area"></div>
 
   <script>
-    // APNI SUPABASE KEYS YAHAN PASTE KAREIN:
     const SUPABASE_URL = "https://ddhicpyzhisrphdwusud.supabase.co";
     const SUPABASE_KEY = "sb_publishable_q7_TD8fc3jq-71K5M2DZYQ_boa5neEA";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -164,7 +494,6 @@
     let menuList = [];
     let cart = [];
 
-    // Check existing login
     sb.auth.getSession().then(({ data }) => {
       if (data.session) startApp();
     });
@@ -191,6 +520,7 @@
       loadMenu();
       loadOrders();
       loadCustomers();
+      renderCart();
     }
 
     function showTab(tab) {
@@ -206,17 +536,8 @@
     async function loadMenu() {
       const { data } = await sb.from('menu_items').select('*').order('created_at', { ascending: true });
       menuList = data || [];
-      
-      // POS View
-      document.getElementById('pos-menu').innerHTML = menuList.map(item => `
-        <div class="menu-card" onclick='addToCart(${JSON.stringify(item)})'>
-          <div><strong>${item.name}</strong></div>
-          <div style="font-size:12px; color:var(--muted);">${item.category}</div>
-          <div class="price">Rs. ${item.price}</div>
-        </div>
-      `).join('');
+      renderMenu();
 
-      // Admin View
       document.getElementById('admin-menu-tbody').innerHTML = menuList.map(item => `
         <tr>
           <td>${item.name}</td>
@@ -228,6 +549,23 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
+      const filtered = menuList.filter(item =>
+        !q || item.name.toLowerCase().includes(q) || (item.category || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('pos-menu').innerHTML = filtered.map(item => `
+        <div class="menu-card">
+          <div class="item-img">Item Image</div>
+          <div class="item-title">${item.name}</div>
+          <div class="item-cat">${item.category}</div>
+          <div class="item-price">Rs. ${item.price}</div>
+          <button class="add-cart-btn" onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No items found.</p>';
     }
 
     async function addMenuItem() {
@@ -279,18 +617,24 @@
         subtotal += c.price * c.qty;
         return `
           <div class="cart-item">
-            <div>${c.name}<br><small style="color:var(--muted);">Rs. ${c.price} x ${c.qty}</small></div>
             <div>
-              <button class="btn btn-sm btn-secondary" onclick="changeQty('${c.id}', -1)">-</button>
-              <button class="btn btn-sm btn-secondary" onclick="changeQty('${c.id}', 1)">+</button>
+              <strong>${c.name}</strong><br>
+              <small style="color:var(--muted);">Rs. ${c.price} × ${c.qty}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
+              <span>${c.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
             </div>
           </div>
         `;
-      }).join('') || '<p style="color:var(--muted);">Menu se item click karein...</p>';
+      }).join('') || '<p style="color:var(--muted); font-size:13px; text-align:center; padding:12px 0;">Cart khali hai</p>';
 
       const discount = Number(document.getElementById('discount').value) || 0;
       const total = Math.max(0, subtotal - discount);
-      document.getElementById('cart-total').innerText = `Total: Rs. ${total}`;
+      document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal}`;
+      document.getElementById('cart-discount').innerText = `- Rs. ${discount}`;
+      document.getElementById('cart-total').innerText = `Rs. ${total}`;
     }
 
     async function completeOrder() {
@@ -303,19 +647,16 @@
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
       const total = Math.max(0, subtotal - discount);
 
-      // Save customer if phone provided
       if (customer_phone) {
         await sb.from('customers').upsert([{ name: customer_name, phone: customer_phone }], { onConflict: 'phone' });
       }
 
-      // Save order
       const { data, error } = await sb.from('orders').insert([{
         customer_name, customer_phone, order_type, payment_method, discount, total, items: cart
       }]).select().single();
 
       if (error) return alert('Error: ' + error.message);
 
-      // Offer Print / WhatsApp immediately
       printReceipt(data);
       cart = [];
       document.getElementById('cust-name').value = '';
