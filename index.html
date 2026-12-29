@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heavy Spice - Online POS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #f97316; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; --success: #22c55e; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    
+    /* Layout */
+    header { background: var(--card); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    header h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    nav button { background: transparent; border: 1px solid #334155; color: var(--text); padding: 8px 14px; margin-left: 6px; border-radius: 6px; cursor: pointer; }
+    nav button.active, nav button:hover { background: var(--accent); border-color: var(--accent); }
+    .container { padding: 16px; max-width: 1200px; margin: auto; }
+    
+    /* Login */
+    .login-box { max-width: 360px; margin: 100px auto; background: var(--card); padding: 24px; border-radius: 12px; border: 1px solid #334155; }
+    input, select { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: var(--text); }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--success); }
+    .btn-secondary { background: #334155; }
+    
+    /* POS Grid */
+    .pos-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .pos-grid { grid-template-columns: 1fr; } }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .menu-card { background: var(--card); padding: 14px; border-radius: 10px; border: 1px solid #334155; cursor: pointer; transition: 0.15s; }
+    .menu-card:hover { border-color: var(--accent); }
+    .menu-card .price { color: var(--accent); font-weight: bold; margin-top: 6px; }
+    
+    .panel { background: var(--card); padding: 16px; border-radius: 10px; border: 1px solid #334155; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; }
+    
+    /* Thermal Receipt Print Styles (58mm / 80mm) */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { display: block; position: absolute; left: 0; top: 0; width: 58mm; color: #000; background: #fff; font-family: monospace; font-size: 12px; padding: 4px; }
+      .r-center { text-align: center; }
+      .r-line { border-top: 1px dashed #000; margin: 6px 0; }
+      .r-row { display: flex; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-view" class="login-box">
+    <h2 style="margin-top:0; color:var(--accent);">Heavy Spice POS</h2>
+    <p style="color:var(--muted); font-size:14px;">Admin Account se Login karein</p>
+    <input type="email" id="login-email" placeholder="Admin Email" />
+    <input type="password" id="login-pass" placeholder="Password" />
+    <button class="btn" style="width:100%;" onclick="login()">Login</button>
+    <p id="login-err" style="color:var(--danger); font-size:13px;"></p>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden">
+    <header>
+      <h1>🔥 Heavy Spice POS</h1>
+      <nav>
+        <button id="nav-pos" class="active" onclick="showTab('pos')">Billing</button>
+        <button id="nav-orders" onclick="showTab('orders')">Orders & Receipts</button>
+        <button id="nav-customers" onclick="showTab('customers')">Customers</button>
+        <button id="nav-menu" onclick="showTab('menu')">Admin Menu</button>
+        <button onclick="logout()" style="border-color:var(--danger); color:var(--danger);">Logout</button>
+      </nav>
+    </header>
+
+    <div class="container">
+      <!-- TAB 1: BILLING / POS -->
+      <div id="tab-pos" class="pos-grid">
+        <div>
+          <h3 style="margin-top:0;">Menu Items</h3>
+          <div id="pos-menu" class="menu-grid"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0;">Current Bill</h3>
+          <div id="cart-items"></div>
+          <div style="margin-top:12px;">
+            <input type="text" id="cust-name" placeholder="Customer Name (Optional)" />
+            <input type="text" id="cust-phone" placeholder="WhatsApp / Phone (e.g. 0300...)" />
+            <div style="display:flex; gap:8px;">
+              <select id="order-type">
+                <option>Takeaway</option>
+                <option>Dine-in</option>
+                <option>Delivery</option>
+              </select>
+              <select id="pay-method">
+                <option>Cash</option>
+                <option>QR / Online</option>
+              </select>
+            </div>
+            <input type="number" id="discount" placeholder="Discount (PKR)" value="0" oninput="renderCart()" />
+          </div>
+          <h3 id="cart-total" style="margin:8px 0;">Total: Rs. 0</h3>
+          <button class="btn btn-success" style="width:100%;" onclick="completeOrder()">Save Order & Receipt</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: PREVIOUS ORDERS & RECEIPTS -->
+      <div id="tab-orders" class="panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Previous Orders & Receipts</h3>
+          <input type="text" id="search-order" placeholder="Search Receipt # or Phone..." style="width:240px; margin:0;" oninput="loadOrders()" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Type/Pay</th><th>Total</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUSTOMERS DATABASE -->
+      <div id="tab-customers" class="panel hidden">
+        <h3 style="margin-top:0;">Customers Database</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Actions</th></tr></thead>
+            <tbody id="customers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN MENU MANAGER -->
+      <div id="tab-menu" class="panel hidden">
+        <h3 style="margin-top:0;">Admin Menu Manager</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
+          <input type="text" id="m-cat" placeholder="Category (Burgers/Fries)" style="flex:1; margin:0;" />
+          <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
+          <button class="btn" onclick="addMenuItem()">+ Add Item</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody id="admin-menu-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- THERMAL PRINT RECEIPT AREA -->
+  <div id="print-area"></div>
+
+  <script>
+    // APNI SUPABASE KEYS YAHAN PASTE KAREIN:
+    const SUPABASE_URL = "https://ddhicpyzhisrphdwusud.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_q7_TD8fc3jq-71K5M2DZYQ_boa5neEA";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let menuList = [];
+    let cart = [];
+
+    // Check existing login
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) startApp();
+    });
+
+    async function login() {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-pass').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('login-err').innerText = error.message;
+      } else {
+        startApp();
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function startApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      loadMenu();
+      loadOrders();
+      loadCustomers();
+    }
+
+    function showTab(tab) {
+      ['pos', 'orders', 'customers', 'menu'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.remove('active');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('nav-' + tab).classList.add('active');
+    }
+
+    // --- MENU FUNCTIONS ---
+    async function loadMenu() {
+      const { data } = await sb.from('menu_items').select('*').order('created_at', { ascending: true });
+      menuList = data || [];
+      
+      // POS View
+      document.getElementById('pos-menu').innerHTML = menuList.map(item => `
+        <div class="menu-card" onclick='addToCart(${JSON.stringify(item)})'>
+          <div><strong>${item.name}</strong></div>
+          <div style="font-size:12px; color:var(--muted);">${item.category}</div>
+          <div class="price">Rs. ${item.price}</div>
+        </div>
+      `).join('');
+
+      // Admin View
+      document.getElementById('admin-menu-tbody').innerHTML = menuList.map(item => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.category}</td>
+          <td>Rs. ${item.price}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="editMenuPrice('${item.id}', ${item.price})">Edit Price</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function addMenuItem() {
+      const name = document.getElementById('m-name').value.trim();
+      const category = document.getElementById('m-cat').value.trim() || 'General';
+      const price = Number(document.getElementById('m-price').value);
+      if (!name || !price) return alert('Name aur Price zaroori hai!');
+      await sb.from('menu_items').insert([{ name, category, price }]);
+      document.getElementById('m-name').value = '';
+      document.getElementById('m-price').value = '';
+      loadMenu();
+    }
+
+    async function editMenuPrice(id, oldPrice) {
+      const newPrice = prompt('Nayi price daalein (PKR):', oldPrice);
+      if (newPrice && !isNaN(newPrice)) {
+        await sb.from('menu_items').update({ price: Number(newPrice) }).eq('id', id);
+        loadMenu();
+      }
+    }
+
+    async function deleteMenuItem(id) {
+      if (confirm('Is item ko delete karna hai?')) {
+        await sb.from('menu_items').delete().eq('id', id);
+        loadMenu();
+      }
+    }
+
+    // --- CART & BILLING ---
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cart-items');
+      let subtotal = 0;
+      el.innerHTML = cart.map(c => {
+        subtotal += c.price * c.qty;
+        return `
+          <div class="cart-item">
+            <div>${c.name}<br><small style="color:var(--muted);">Rs. ${c.price} x ${c.qty}</small></div>
+            <div>
+              <button class="btn btn-sm btn-secondary" onclick="changeQty('${c.id}', -1)">-</button>
+              <button class="btn btn-sm btn-secondary" onclick="changeQty('${c.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:var(--muted);">Menu se item click karein...</p>';
+
+      const discount = Number(document.getElementById('discount').value) || 0;
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById('cart-total').innerText = `Total: Rs. ${total}`;
+    }
+
+    async function completeOrder() {
+      if (cart.length === 0) return alert('Bill khali hai!');
+      const customer_name = document.getElementById('cust-name').value.trim() || 'Walk-in';
+      const customer_phone = document.getElementById('cust-phone').value.trim();
+      const order_type = document.getElementById('order-type').value;
+      const payment_method = document.getElementById('pay-method').value;
+      const discount = Number(document.getElementById('discount').value) || 0;
+      const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const total = Math.max(0, subtotal - discount);
+
+      // Save customer if phone provided
+      if (customer_phone) {
+        await sb.from('customers').upsert([{ name: customer_name, phone: customer_phone }], { onConflict: 'phone' });
+      }
+
+      // Save order
+      const { data, error } = await sb.from('orders').insert([{
+        customer_name, customer_phone, order_type, payment_method, discount, total, items: cart
+      }]).select().single();
+
+      if (error) return alert('Error: ' + error.message);
+
+      // Offer Print / WhatsApp immediately
+      printReceipt(data);
+      cart = [];
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-phone').value = '';
+      document.getElementById('discount').value = 0;
+      renderCart();
+      loadOrders();
+      loadCustomers();
+    }
+
+    // --- ORDERS & RECEIPTS ---
+    async function loadOrders() {
+      const q = document.getElementById('search-order').value.trim().toLowerCase();
+      const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
+      const filtered = (data || []).filter(o =>
+        !q || String(o.receipt_no).includes(q) || (o.customer_phone || '').includes(q) || (o.customer_name || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('orders-tbody').innerHTML = filtered.map(o => `
+        <tr>
+          <td>#${o.receipt_no}</td>
+          <td>${new Date(o.created_at).toLocaleString()}</td>
+          <td>${o.customer_name}<br><small style="color:var(--muted);">${o.customer_phone || ''}</small></td>
+          <td>${o.order_type} / ${o.payment_method}</td>
+          <td><strong>Rs. ${o.total}</strong></td>
+          <td>
+            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o)})'>Print</button>
+            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o)})'>WhatsApp</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteOrder(id) {
+      if (confirm('Is order ko permanently delete karna hai?')) {
+        await sb.from('orders').delete().eq('id', id);
+        loadOrders();
+      }
+    }
+
+    // --- CUSTOMERS ---
+    async function loadCustomers() {
+      const { data } = await sb.from('customers').select('*').order('created_at', { ascending: false });
+      document.getElementById('customers-tbody').innerHTML = (data || []).map(c => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.phone}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteCustomer(id) {
+      if (confirm('Customer delete karna hai?')) {
+        await sb.from('customers').delete().eq('id', id);
+        loadCustomers();
+      }
+    }
+
+    // --- THERMAL PRINT (58mm/80mm) ---
+    function printReceipt(o) {
+      const itemsHtml = o.items.map(i => `
+        <div class="r-row"><span>${i.qty}x ${i.name}</span><span>${i.price * i.qty}</span></div>
+      `).join('');
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="r-center"><strong>HEAVY SPICE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
+        <div class="r-line"></div>
+        <div>Cust: ${o.customer_name} ${o.customer_phone ? '(' + o.customer_phone + ')' : ''}</div>
+        <div>Type: ${o.order_type} | Pay: ${o.payment_method}</div>
+        <div class="r-line"></div>
+        ${itemsHtml}
+        <div class="r-line"></div>
+        ${o.discount > 0 ? `<div class="r-row"><span>Discount</span><span>-${o.discount}</span></div>` : ''}
+        <div class="r-row"><strong>TOTAL</strong><strong>Rs. ${o.total}</strong></div>
+        <div class="r-line"></div>
+        <div class="r-center">Thank you for ordering!</div>
+      `;
+      window.print();
+    }
+
+    // --- WHATSAPP RECEIPT ---
+    function sendWhatsApp(o) {
+      const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
+      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
+      const phone = (o.customer_phone || '').replace(/^0/, '92');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
