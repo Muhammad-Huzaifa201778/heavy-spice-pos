@@ -273,10 +273,16 @@
     /* POS View: Products + Right Checkout */
     .pos-layout {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 250px minmax(0, 1fr) 340px;
       min-height: 100vh;
     }
     .products-pane { padding: 20px 24px; }
+    .pending-pane { background: var(--sidebar); border-right: 1px solid var(--border); padding: 20px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .pending-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+    .pending-card:hover { border-color: var(--accent); }
+    .pending-card small { display: block; color: var(--muted); font-size: 11px; }
+    .pending-time { color: var(--brand); font-size: 12px; font-weight: 700; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
     .page-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
     .search-input {
       width: 100%;
@@ -516,6 +522,7 @@
     /* Responsive Mobile */
     @media (max-width: 960px) {
       .pos-layout { grid-template-columns: 1fr; }
+      .pending-pane { position: relative; height: auto; max-height: 260px; border-right: none; border-bottom: 1px solid var(--border); }
       .cart-pane { position: relative; height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
 
@@ -634,6 +641,11 @@
     <main class="main-area">
       <!-- TAB 1: BILLING / POS -->
       <div id="tab-pos" class="pos-layout">
+        <aside class="pending-pane">
+          <h3 style="font-size:15px; margin-bottom:10px;">Pending Orders <span id="pending-count"></span></h3>
+          <div id="pending-list"></div>
+        </aside>
+
         <section class="products-pane">
           <div class="page-title">Products</div>
           <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
@@ -789,6 +801,17 @@
     </div>
   </div>
 
+  <div id="order-modal" class="modal hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <div id="order-detail"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-secondary" onclick="closeOrder()">Close</button>
+        <button class="btn" onclick="printReceipt(pendingList.find(o => String(o.id) === openOrderId))">Print</button>
+        <button class="btn btn-success" onclick="handIn(openOrderId)">Hand In</button>
+      </div>
+    </div>
+  </div>
+
   <!-- THERMAL PRINT RECEIPT AREA -->
   <div id="print-area"></div>
 
@@ -891,6 +914,7 @@
       loadMenu();
       loadOrders();
       loadCustomers();
+      loadPending();
       renderCart();
     }
 
@@ -1187,7 +1211,87 @@
       renderCart();
       loadOrders();
       loadCustomers();
+      loadPending();
     }
+
+    // --- PENDING ORDERS (POS ke left side) ---
+    let pendingList = [];
+    let openOrderId = null;
+
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+
+    function elapsed(date) {
+      const min = Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000));
+      if (min < 1) return 'Abhi';
+      if (min < 60) return `${min} min`;
+      return `${Math.floor(min / 60)} h ${min % 60} min`;
+    }
+
+    async function loadPending() {
+      const { data, error } = await sb.from('orders').select('*').is('handed_at', null).order('created_at', { ascending: true });
+      if (error) {
+        document.getElementById('pending-list').innerHTML = `<small style="color:var(--danger);">${esc(error.message)}</small>`;
+        return;
+      }
+      pendingList = data || [];
+      renderPending();
+    }
+
+    function renderPending() {
+      document.getElementById('pending-count').textContent = `(${pendingList.length})`;
+      document.getElementById('pending-list').innerHTML = pendingList.map(o => `
+        <div class="pending-card" onclick="openOrder('${o.id}')">
+          <div>
+            <strong>#${o.receipt_no}</strong>
+            <small>${esc(o.order_type)}</small>
+            <span class="pending-time">${elapsed(o.created_at)}</span>
+          </div>
+          <button class="btn btn-sm btn-success" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
+        </div>
+      `).join('') || '<small style="color:var(--muted);">No pending orders</small>';
+    }
+
+    function openOrder(id) {
+      const o = pendingList.find(x => String(x.id) === id);
+      if (!o) return;
+      openOrderId = id;
+      const row = (a, b) => `<div class="detail-row"><span>${a}</span><span style="text-align:right;">${b}</span></div>`;
+      document.getElementById('order-detail').innerHTML =
+        `<h3 style="margin-bottom:10px;">Order #${o.receipt_no}</h3>` +
+        row('Time', new Date(o.created_at).toLocaleString()) +
+        row('Guzra hua waqt', elapsed(o.created_at)) +
+        row('Type', esc(o.order_type)) +
+        row('Payment', esc(o.payment_method)) +
+        row('Customer', esc(o.customer_name)) +
+        (o.customer_phone ? row('Contact', esc(o.customer_phone)) : '') +
+        (o.customer_address ? row('Address', esc(o.customer_address)) : '') +
+        '<hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">' +
+        o.items.map(i => row(`${i.qty}x ${esc(i.name)}`, `Rs. ${i.price * i.qty}`)).join('') +
+        '<hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">' +
+        (o.discount > 0 ? row('Discount', `- Rs. ${o.discount}`) : '') +
+        row('<strong>Total</strong>', `<strong>Rs. ${o.total}</strong>`);
+      document.getElementById('order-modal').classList.remove('hidden');
+    }
+
+    function closeOrder() {
+      openOrderId = null;
+      document.getElementById('order-modal').classList.add('hidden');
+    }
+
+    async function handIn(id) {
+      const o = pendingList.find(x => String(x.id) === id);
+      if (!o || !confirm(`Order #${o.receipt_no} hand in kar dein?`)) return;
+      const { data, error } = await sb.from('orders').update({ handed_at: new Date().toISOString() }).eq('id', id).select();
+      if (error) return alert('Error: ' + error.message);
+      if (!data.length) return alert('Save nahi hua. Supabase mein update ki permission check karein.');
+      closeOrder();
+      loadPending();
+    }
+
+    // Waqt aur doosre device ke orders khud update hon
+    setInterval(() => {
+      if (!document.getElementById('app-view').classList.contains('hidden')) loadPending();
+    }, 15000);
 
     // --- ORDERS & RECEIPTS ---
     async function loadOrders() {
@@ -1217,6 +1321,7 @@
       if (confirm('Is order ko permanently delete karna hai?')) {
         await sb.from('orders').delete().eq('id', id);
         loadOrders();
+        loadPending();
       }
     }
 
