@@ -17,6 +17,7 @@
       --brand: #f97316;    /* Heavy Spice orange */
       --green: #16a34a;    /* Complete Sale green */
       --danger: #ef4444;
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -64,24 +65,48 @@
     .btn-success { background: var(--green); }
     .btn-secondary { background: #2c313a; }
 
-    /* 3-Column App Shell */
+    /* Collapsible Sidebar Shell */
     .pos-shell {
       display: grid;
-      grid-template-columns: 230px 1fr;
+      grid-template-columns: 68px minmax(0, 1fr);
       min-height: 100vh;
     }
 
     /* Left Sidebar */
     .sidebar {
+      width: 68px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 16px 12px;
+      padding: 12px 10px;
       position: sticky;
       top: 0;
       height: 100vh;
+      z-index: 20;
+      transition: width 0.2s;
     }
+    .sidebar.open {
+      width: 230px;
+      box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+      overflow-y: auto;
+    }
+    .side-btn {
+      width: 48px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .side-btn:hover { background: rgba(127, 127, 127, 0.15); }
+    .burger { margin-bottom: 10px; }
+
     .brand-box {
       display: flex;
       align-items: center;
@@ -98,8 +123,8 @@
       background: #fff;
       flex-shrink: 0;
     }
-    .brand-name { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: var(--brand); font-weight: 600; }
+    .brand-name { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.2; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--brand); font-weight: 600; white-space: nowrap; }
 
     .nav-label {
       font-size: 11px;
@@ -108,6 +133,7 @@
       margin: 12px 10px 6px;
       letter-spacing: 0.05em;
       font-weight: 600;
+      white-space: nowrap;
     }
     .nav-btn {
       width: 100%;
@@ -121,16 +147,22 @@
       cursor: pointer;
       margin-bottom: 4px;
       transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
     }
-    .nav-btn:hover { background: #232730; color: #fff; }
-    .nav-btn { display: flex; align-items: center; gap: 12px; }
     .nav-btn svg { flex-shrink: 0; }
+    .nav-btn:hover { background: #232730; color: #fff; }
     .nav-btn.active { background: #2a2f3a; color: #fff; font-weight: 600; }
 
     .sidebar-footer {
       margin-top: auto;
       border-top: 1px solid var(--border);
       padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .logout-btn {
       width: 100%;
@@ -142,8 +174,53 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
     }
     .logout-btn:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }
+
+    .sidebar:not(.open) .brand-box,
+    .sidebar:not(.open) .nav-label,
+    .sidebar:not(.open) .txt,
+    .sidebar:not(.open) .theme-row,
+    .sidebar.open .theme-icon { display: none; }
+    .sidebar:not(.open) .nav-btn { justify-content: center; padding: 12px 0; margin-bottom: 8px; }
+    .sidebar:not(.open) .logout-btn { border: none; padding: 12px 0; }
+    .theme-icon { margin-bottom: 8px; }
+
+    /* Hover Tooltip on collapsed vectors */
+    [data-tip] { position: relative; }
+    .sidebar:not(.open) [data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 7px 11px;
+      border-radius: 6px;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      z-index: 50;
+    }
+    .sidebar:not(.open) [data-tip]:hover::before {
+      content: '';
+      position: absolute;
+      left: calc(100% + 2px);
+      top: 50%;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-right-color: #111;
+      pointer-events: none;
+      z-index: 50;
+    }
 
     /* Main Content Area */
     .main-area {
@@ -157,9 +234,7 @@
       grid-template-columns: 1fr 340px;
       min-height: 100vh;
     }
-    .products-pane {
-      padding: 20px 24px;
-    }
+    .products-pane { padding: 20px 24px; }
     .page-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
     .search-input {
       width: 100%;
@@ -297,7 +372,7 @@
     .suggest-item { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; font-size: 13px; cursor: pointer; }
     .suggest-item:hover { background: #2a2f3a; }
     .suggest-item small { color: var(--muted); }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 30; }
     .modal-box { width: 100%; max-width: 400px; background: var(--sidebar); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
     .cart-empty { margin: auto; color: var(--muted); font-size: 13px; }
     .discount-head { display: flex; justify-content: space-between; align-items: center; }
@@ -347,28 +422,23 @@
     }
     .complete-sale-btn:hover { opacity: 0.92; }
 
-    /* Other Tabs (Orders, Customers, Admin Menu) */
+    /* Other Tabs */
     .panel-wrap { padding: 24px; }
     .panel {
       background: var(--sidebar);
-      padding: 20px;
+      padding: 20px 20px 0;
       border-radius: 12px;
       border: 1px solid var(--border);
     }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-
-    /* Actions column right side par, heading buttons ke shuru se */
     #tab-orders th:last-child, #tab-customers th:last-child, #tab-menu th:last-child,
     #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { width: 1%; white-space: nowrap; }
     #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { text-align: right; }
-
     tbody tr:last-child td { border-bottom: none; }
-    .panel-wrap .panel { padding-bottom: 0; }
 
     /* Theme */
-    :root { color-scheme: dark; }
     .theme-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
     .theme-label { color: var(--muted); opacity: 0.5; transition: 0.3s; }
     .theme-label.dark-label, .light .theme-label.light-label { color: var(--text); opacity: 1; }
@@ -402,8 +472,6 @@
 
     /* Responsive Mobile */
     @media (max-width: 960px) {
-      .pos-shell { grid-template-columns: 1fr; }
-      .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
       .pos-layout { grid-template-columns: 1fr; }
       .cart-pane { position: relative; height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
@@ -452,7 +520,10 @@
   <!-- MAIN APP SHELL -->
   <div id="app-view" class="pos-shell hidden">
     <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="side-btn burger" data-tip="Menu" aria-label="Sidebar kholein" onclick="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
       <div class="brand-box">
         <img src="logo.png" alt="Heavy Spice Logo" onerror="this.style.display='none'" />
         <div>
@@ -462,30 +533,33 @@
       </div>
 
       <div class="nav-label">Platform</div>
-      <button id="nav-pos" class="nav-btn active" onclick="showTab('pos')">
+      <button id="nav-pos" data-tip="POS" aria-label="POS" class="nav-btn active" onclick="showTab('pos')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
         </svg>
-        POS
+        <span class="txt">POS</span>
       </button>
 
       <div class="nav-label">Sales</div>
-      <button id="nav-orders" class="nav-btn" onclick="showTab('orders')">
+      <button id="nav-orders" data-tip="Sales" aria-label="Sales" class="nav-btn" onclick="showTab('orders')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V14h5v7M9.5 21V4h5v17M16 21V10h5v11M2 21h20"/></svg>
-        Sales
+        <span class="txt">Sales</span>
       </button>
 
       <div class="nav-label">Management</div>
-      <button id="nav-customers" class="nav-btn" onclick="showTab('customers')">
+      <button id="nav-customers" data-tip="Manage Customers" aria-label="Manage Customers" class="nav-btn" onclick="showTab('customers')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
-        Manage Customers
+        <span class="txt">Manage Customers</span>
       </button>
-      <button id="nav-menu" class="nav-btn" onclick="showTab('menu')">
+      <button id="nav-menu" data-tip="Menu" aria-label="Menu" class="nav-btn" onclick="showTab('menu')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="2"/><path d="M3 17a9 9 0 0 1 18 0Z"/><rect x="1" y="18.5" width="22" height="2.5" rx="1.25"/></svg>
-        Menu
+        <span class="txt">Menu</span>
       </button>
 
       <div class="sidebar-footer">
+        <button type="button" class="side-btn theme-icon" data-tip="Theme" aria-label="Theme badlein" onclick="toggleTheme()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
         <div class="theme-row">
           <span class="theme-label light-label">Light</span>
           <button type="button" id="theme-btn" class="theme-switch" role="switch" aria-label="Dark theme" onclick="toggleTheme()">
@@ -495,7 +569,10 @@
           </button>
           <span class="theme-label dark-label">Dark</span>
         </div>
-        <button class="logout-btn" onclick="logout()">Logout</button>
+        <button class="logout-btn" data-tip="Logout" aria-label="Logout" onclick="logout()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="txt">Logout</span>
+        </button>
       </div>
     </aside>
 
@@ -526,7 +603,7 @@
 
           <div id="phone-box" class="hidden">
             <label class="field-label">Contact Number</label>
-            <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" autocomplete="off" oninput="fillCustomer(); showSuggestions()" onblur="document.getElementById('suggest-list').classList.add('hidden')" />
+            <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" autocomplete="off" oninput="fillCustomer(); showSuggestions()" onblur="setTimeout(() => document.getElementById('suggest-list').classList.add('hidden'), 150)" />
             <div id="suggest-list" class="suggest-list hidden"></div>
           </div>
 
@@ -650,22 +727,62 @@
     const SUPABASE_KEY = "sb_publishable_q7_TD8fc3jq-71K5M2DZYQ_boa5neEA";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Theme browser mein yaad rehta hai
+    // Sidebar: opens via 3-line button, auto-closes on mouseleave or outside click
+    const sidebar = document.getElementById('sidebar');
+    function toggleSidebar() { sidebar.classList.toggle('open'); }
+    function closeSidebar() { sidebar.classList.remove('open'); }
+    sidebar.addEventListener('mouseleave', closeSidebar);
+    document.addEventListener('click', e => { if (!sidebar.contains(e.target)) closeSidebar(); });
+
+    // Theme persistence
     function applyTheme(theme) {
       document.documentElement.classList.toggle('light', theme === 'light');
       document.getElementById('theme-btn').setAttribute('aria-checked', theme !== 'light');
       localStorage.setItem('theme', theme);
     }
-
     function toggleTheme() {
       applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
     }
-
     applyTheme(localStorage.getItem('theme') || 'dark');
 
     let menuList = [];
+    let customersList = [];
     let cart = [];
     let selectedCategory = 'All';
+    let adminCategory = 'All';
+    let orderType = 'Takeaway';
+    let discountType = localStorage.getItem('hs_disc_type') === 'percent' ? 'percent' : 'pkr';
+    let editingCustomerId = null;
+
+    function setOrderType(type) {
+      orderType = type;
+      document.querySelectorAll('.order-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      const showPhone = type === 'Delivery' || type === 'Takeaway';
+      document.getElementById('phone-box').classList.toggle('hidden', !showPhone);
+      document.getElementById('address-box').classList.toggle('hidden', type !== 'Delivery');
+    }
+
+    function setDiscountType(type) {
+      discountType = type;
+      localStorage.setItem('hs_disc_type', type);
+      document.getElementById('disc-pkr').classList.toggle('active', type === 'pkr');
+      document.getElementById('disc-percent').classList.toggle('active', type === 'percent');
+      document.getElementById('discount-label').textContent =
+        type === 'percent' ? 'Discount (%)' : 'Discount Amount (PKR)';
+      renderCart();
+    }
+
+    function saveDiscount() {
+      localStorage.setItem('hs_disc_val', document.getElementById('discount').value || '0');
+    }
+
+    function loadDiscountPrefs() {
+      const savedVal = localStorage.getItem('hs_disc_val');
+      if (savedVal !== null) document.getElementById('discount').value = savedVal;
+      setDiscountType(discountType);
+    }
 
     sb.auth.getSession().then(({ data }) => {
       if (data.session) startApp();
@@ -690,6 +807,8 @@
     function startApp() {
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
+      setOrderType(orderType);
+      loadDiscountPrefs();
       loadMenu();
       loadOrders();
       loadCustomers();
@@ -697,6 +816,7 @@
     }
 
     function showTab(tab) {
+      closeSidebar();
       ['pos', 'orders', 'customers', 'menu'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
         document.getElementById('nav-' + t).classList.remove('active');
@@ -710,11 +830,49 @@
       const { data } = await sb.from('menu_items').select('*').order('created_at', { ascending: true });
       menuList = data || [];
       renderMenu();
-
       renderAdminMenu();
     }
 
-    let adminCategory = 'All';
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderMenu();
+    }
+
+    function renderCategoryTabs() {
+      const counts = {};
+      menuList.forEach(item => {
+        const cat = (item.category || 'General').trim() || 'General';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+      const categories = ['All', ...Object.keys(counts)];
+      if (!categories.includes(selectedCategory)) selectedCategory = 'All';
+
+      document.getElementById('category-tabs').innerHTML = categories.map(cat => {
+        const count = cat === 'All' ? menuList.length : (counts[cat] || 0);
+        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button type="button" class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${safeCat}')">${cat} (${count})</button>`;
+      }).join('');
+    }
+
+    function renderMenu() {
+      renderCategoryTabs();
+      const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
+      const filtered = menuList.filter(item => {
+        const itemCat = (item.category || 'General').trim() || 'General';
+        return (selectedCategory === 'All' || itemCat === selectedCategory) &&
+          (!q || item.name.toLowerCase().includes(q) || itemCat.toLowerCase().includes(q));
+      });
+
+      document.getElementById('pos-menu').innerHTML = filtered.map(item => `
+        <div class="menu-card">
+          <div class="item-img">Item Image</div>
+          <div class="item-title">${item.name}</div>
+          <div class="item-cat">${item.category || 'General'}</div>
+          <div class="item-price">Rs. ${item.price}</div>
+          <button class="add-cart-btn" onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No items found.</p>';
+    }
 
     function setAdminCategory(cat) {
       adminCategory = cat;
@@ -736,7 +894,7 @@
         return btn;
       }));
 
-      const q = document.getElementById('search-admin').value.trim().toLowerCase();
+      const q = (document.getElementById('search-admin')?.value || '').trim().toLowerCase();
       const rows = menuList.filter(item =>
         (adminCategory === 'All' || catOf(item) === adminCategory) &&
         (!q || item.name.toLowerCase().includes(q) || catOf(item).toLowerCase().includes(q))
@@ -752,55 +910,7 @@
             <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item.id}')">Delete</button>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="4" style="color:var(--muted);">No items found.</td></tr>';
-    }
-
-    function setCategory(cat) {
-      selectedCategory = cat;
-      renderMenu();
-    }
-
-    function renderCategoryTabs() {
-      const counts = {};
-      menuList.forEach(item => {
-        const cat = (item.category || 'General').trim() || 'General';
-        counts[cat] = (counts[cat] || 0) + 1;
-      });
-
-      const categories = ['All', ...Object.keys(counts)];
-      if (!categories.includes(selectedCategory)) selectedCategory = 'All';
-
-      document.getElementById('category-tabs').innerHTML = categories.map(cat => {
-        const count = cat === 'All' ? menuList.length : (counts[cat] || 0);
-        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return `
-          <button type="button" class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${safeCat}')">
-            ${cat} (${count})
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderMenu() {
-      renderCategoryTabs();
-      const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
-
-      const filtered = menuList.filter(item => {
-        const itemCat = (item.category || 'General').trim() || 'General';
-        const matchesCat = selectedCategory === 'All' || itemCat === selectedCategory;
-        const matchesSearch = !q || item.name.toLowerCase().includes(q) || itemCat.toLowerCase().includes(q);
-        return matchesCat && matchesSearch;
-      });
-
-      document.getElementById('pos-menu').innerHTML = filtered.map(item => `
-        <div class="menu-card">
-          <div class="item-img">Item Image</div>
-          <div class="item-title">${item.name}</div>
-          <div class="item-cat">${item.category || 'General'}</div>
-          <div class="item-price">Rs. ${item.price}</div>
-          <button class="add-cart-btn" onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
-        </div>
-      `).join('') || '<p style="color:var(--muted);">No items found.</p>';
+      `).join('');
     }
 
     async function addMenuItem() {
@@ -845,107 +955,10 @@
       renderCart();
     }
 
-    let orderType = 'Takeaway';
-    const WALK_IN = 'Walk-in Customer';
-
-    function setOrderType(type) {
-      const leavingDelivery = orderType === 'Delivery' && type !== 'Delivery';
-      orderType = type;
-      document.querySelectorAll('.order-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
-      const delivery = type === 'Delivery';
-      document.getElementById('phone-box').classList.toggle('hidden', !delivery);
-      const name = document.getElementById('cust-name');
-      document.getElementById('address-box').classList.toggle('hidden', !delivery);
-      // Delivery customer ka naam Takeaway / Dine-in par na jaye
-      if (leavingDelivery) name.value = '';
-      if (!delivery) {
-        document.getElementById('cust-phone').value = '';
-        document.getElementById('cust-address').value = '';
-      }
-      name.placeholder = delivery ? 'Customer Name' : WALK_IN;
-    }
-
-    let customerList = [];
-    let autoFilledPhone = '';
-
-    // 6 digits ke baad matching customers dikhao (zyada se zyada 4)
-    function showSuggestions() {
-      const input = document.getElementById('cust-phone');
-      const list = document.getElementById('suggest-list');
-      const q = input.value.trim();
-      const matches = q.length < 6 ? [] :
-        customerList.filter(c => c.phone !== q && c.phone.includes(q)).slice(0, 4);
-
-      list.replaceChildren(...matches.map(c => {
-        const row = document.createElement('div');
-        row.className = 'suggest-item';
-        const phone = document.createElement('span');
-        phone.textContent = c.phone;
-        const name = document.createElement('small');
-        name.textContent = c.name;
-        row.append(phone, name);
-        row.onmousedown = e => {
-          e.preventDefault();
-          input.value = c.phone;
-          list.classList.add('hidden');
-          fillCustomer();
-        };
-        return row;
-      }));
-      list.classList.toggle('hidden', !matches.length);
-    }
-
-    // Saved number likhte hi naam aur pichla address bhar do
-    async function fillCustomer() {
-      const phone = document.getElementById('cust-phone').value.trim();
-      const name = document.getElementById('cust-name');
-      const address = document.getElementById('cust-address');
-      const customer = customerList.find(c => c.phone === phone);
-
-      // Number badalne par pichle customer ki details hata do
-      if (autoFilledPhone && autoFilledPhone !== phone) {
-        name.value = '';
-        address.value = '';
-        autoFilledPhone = '';
-      }
-      if (!customer) return;
-
-      autoFilledPhone = phone;
-      name.value = customer.name === 'Walk-in' ? '' : customer.name;
-      address.value = customer.address || '';
-      if (address.value) return;
-
-      const { data } = await sb.from('orders').select('customer_address')
-        .eq('customer_phone', phone).not('customer_address', 'is', null)
-        .order('created_at', { ascending: false }).limit(1);
-
-      if (document.getElementById('cust-phone').value.trim() === phone && !address.value && data && data[0]) {
-        address.value = data[0].customer_address;
-      }
-    }
-
-    let discountType = 'pkr';
-
-    function setDiscountType(type) {
-      discountType = type;
-      document.getElementById('disc-pkr').classList.toggle('active', type === 'pkr');
-      document.getElementById('disc-percent').classList.toggle('active', type === 'percent');
-      document.getElementById('discount-label').innerText =
-        type === 'percent' ? 'Discount Percentage (%)' : 'Discount Amount (PKR)';
-      saveDiscount();
-      renderCart();
-    }
-
-    function saveDiscount() {
-      localStorage.setItem('discountType', discountType);
-      localStorage.setItem('discountValue', document.getElementById('discount').value);
-    }
-
-    // Discount hamesha rupees mein return hota hai, subtotal se zyada nahi
-    function getDiscount(subtotal) {
-      const value = Math.max(0, Number(document.getElementById('discount').value) || 0);
-      const amount = discountType === 'percent' ? Math.round(subtotal * Math.min(value, 100) / 100) : value;
-      return Math.min(amount, subtotal);
+    function getDiscountAmount(subtotal) {
+      const val = Math.max(0, Number(document.getElementById('discount').value) || 0);
+      if (discountType === 'percent') return Math.min(subtotal, Math.round((subtotal * Math.min(100, val)) / 100));
+      return Math.min(subtotal, val);
     }
 
     function renderCart() {
@@ -966,32 +979,60 @@
             </div>
           </div>
         `;
-      }).join('') || '<p class="cart-empty">Cart is empty</p>';
+      }).join('') || '<div class="cart-empty">Cart is empty</div>';
 
-      const discount = getDiscount(subtotal);
-      const total = subtotal - discount;
+      const discount = getDiscountAmount(subtotal);
+      const total = Math.max(0, subtotal - discount);
       document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal}`;
       document.getElementById('cart-discount').innerText = `- Rs. ${discount}`;
       document.getElementById('cart-total').innerText = `Rs. ${total}`;
+    }
+
+    function fillCustomer() {
+      const phone = document.getElementById('cust-phone').value.trim();
+      const found = customersList.find(c => c.phone === phone);
+      if (!found) return;
+      document.getElementById('cust-name').value = found.name || '';
+      if (found.address) document.getElementById('cust-address').value = found.address;
+    }
+
+    function showSuggestions() {
+      const q = document.getElementById('cust-phone').value.trim().toLowerCase();
+      const box = document.getElementById('suggest-list');
+      if (!q) return box.classList.add('hidden');
+      const matches = customersList.filter(c => (c.phone || '').includes(q) || (c.name || '').toLowerCase().includes(q)).slice(0, 5);
+      if (!matches.length) return box.classList.add('hidden');
+      box.innerHTML = matches.map(c => `<div class="suggest-item" onmousedown="pickCustomer('${c.id}')"><span>${c.name || 'Customer'}</span><small>${c.phone}</small></div>`).join('');
+      box.classList.remove('hidden');
+    }
+
+    function pickCustomer(id) {
+      const c = customersList.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cust-phone').value = c.phone || '';
+      document.getElementById('cust-name').value = c.name || '';
+      document.getElementById('cust-address').value = c.address || '';
+      document.getElementById('suggest-list').classList.add('hidden');
     }
 
     async function completeOrder() {
       if (cart.length === 0) return alert('Bill khali hai!');
       const customer_name = document.getElementById('cust-name').value.trim() || 'Walk-in';
       const customer_phone = document.getElementById('cust-phone').value.trim();
-      const order_type = orderType;
       const customer_address = document.getElementById('cust-address').value.trim();
       const payment_method = document.getElementById('pay-method').value;
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-      const discount = getDiscount(subtotal);
-      const total = subtotal - discount;
+      const discount = getDiscountAmount(subtotal);
+      const total = Math.max(0, subtotal - discount);
 
       if (customer_phone) {
-        await sb.from('customers').upsert([{ name: customer_name, phone: customer_phone, ...(customer_address && { address: customer_address }) }], { onConflict: 'phone' });
+        const existing = customersList.find(c => c.phone === customer_phone);
+        const payload = { name: customer_name, phone: customer_phone, address: customer_address || existing?.address || '' };
+        await sb.from('customers').upsert([payload], { onConflict: 'phone' });
       }
 
       const { data, error } = await sb.from('orders').insert([{
-        customer_name, customer_phone, order_type, payment_method, discount, total, items: cart, ...(customer_address && { customer_address })
+        customer_name, customer_phone, order_type: orderType, payment_method, discount, total, items: cart
       }]).select().single();
 
       if (error) return alert('Error: ' + error.message);
@@ -999,10 +1040,8 @@
       printReceipt(data);
       cart = [];
       document.getElementById('cust-name').value = '';
-      document.getElementById('cust-address').value = '';
-      autoFilledPhone = '';
       document.getElementById('cust-phone').value = '';
-      setOrderType(orderType);
+      document.getElementById('cust-address').value = '';
       renderCart();
       loadOrders();
       loadCustomers();
@@ -1024,8 +1063,8 @@
           <td>${o.order_type} / ${o.payment_method}</td>
           <td><strong>Rs. ${o.total}</strong></td>
           <td>
-            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o).replace(/'/g, '&#39;')})'>Print</button>
-            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>
+            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o)})'>Print</button>
+            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o)})'>WhatsApp</button>
             <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
           </td>
         </tr>
@@ -1042,52 +1081,32 @@
     // --- CUSTOMERS ---
     async function loadCustomers() {
       const { data } = await sb.from('customers').select('*').order('created_at', { ascending: false });
-      customerList = data || [];
+      customersList = data || [];
       renderCustomers();
     }
 
-    function esc(text) {
-      return String(text ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
-    }
-
     function renderCustomers() {
-      const q = document.getElementById('search-customer').value.trim().toLowerCase();
-      const rows = customerList.filter(c =>
-        !q || [c.name, c.phone, c.address].some(v => (v || '').toLowerCase().includes(q))
+      const q = (document.getElementById('search-customer')?.value || '').trim().toLowerCase();
+      const rows = customersList.filter(c =>
+        !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.address || '').toLowerCase().includes(q)
       );
-
       document.getElementById('customers-tbody').innerHTML = rows.map(c => `
         <tr>
-          <td>${esc(c.name)}</td>
-          <td>${esc(c.phone)}</td>
-          <td>${esc(c.address) || '-'}</td>
+          <td>${c.name}</td>
+          <td>${c.phone}</td>
+          <td>${c.address || ''}</td>
           <td>
-            ${c.location_link ? `<button class="btn btn-sm btn-success" onclick="openLocation('${c.id}')">Open Location</button>` : ''}
-            <button class="btn btn-sm btn-secondary" onclick="editCustomer('${c.id}')">Edit</button>
+            <button class="btn btn-sm btn-secondary" onclick="openEdit('${c.id}')">Edit</button>
             <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')">Delete</button>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="4" style="color:var(--muted);">No customers found.</td></tr>';
+      `).join('');
     }
 
-    // Sirf web links kholo; "https://" na ho to laga do
-    function cleanLink(link) {
-      const value = (link || '').trim();
-      if (!value) return '';
-      return /^https?:\/\//i.test(value) ? value : 'https://' + value;
-    }
-
-    function openLocation(id) {
-      const c = customerList.find(x => String(x.id) === id);
-      if (c?.location_link) window.open(cleanLink(c.location_link), '_blank', 'noopener');
-    }
-
-    let editingId = null;
-
-    function editCustomer(id) {
-      const c = customerList.find(x => String(x.id) === id);
+    function openEdit(id) {
+      const c = customersList.find(x => x.id === id);
       if (!c) return;
-      editingId = id;
+      editingCustomerId = id;
       document.getElementById('e-name').value = c.name || '';
       document.getElementById('e-phone').value = c.phone || '';
       document.getElementById('e-address').value = c.address || '';
@@ -1096,24 +1115,19 @@
     }
 
     function closeEdit() {
+      editingCustomerId = null;
       document.getElementById('edit-modal').classList.add('hidden');
     }
 
     async function saveCustomer() {
-      const name = document.getElementById('e-name').value.trim();
-      const phone = document.getElementById('e-phone').value.trim();
-      if (!name || !phone) return alert('Name aur Phone zaroori hai!');
-
-      const { data, error } = await sb.from('customers').update({
-        name,
-        phone,
-        address: document.getElementById('e-address').value.trim() || null,
-        location_link: cleanLink(document.getElementById('e-link').value) || null
-      }).eq('id', editingId).select();
-
-      if (error) return alert('Error: ' + error.message);
-      if (!data.length) return alert('Save nahi hua. Supabase mein update ki permission check karein.');
-
+      if (!editingCustomerId) return;
+      const payload = {
+        name: document.getElementById('e-name').value.trim(),
+        phone: document.getElementById('e-phone').value.trim(),
+        address: document.getElementById('e-address').value.trim(),
+        location_link: document.getElementById('e-link').value.trim()
+      };
+      await sb.from('customers').update(payload).eq('id', editingCustomerId);
       closeEdit();
       loadCustomers();
     }
@@ -1135,7 +1149,6 @@
         <div class="r-center"><strong>HEAVY SPICE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
         <div class="r-line"></div>
         <div>Cust: ${o.customer_name} ${o.customer_phone ? '(' + o.customer_phone + ')' : ''}</div>
-        ${o.customer_address ? `<div>Address: ${o.customer_address}</div>` : ''}
         <div>Type: ${o.order_type} | Pay: ${o.payment_method}</div>
         <div class="r-line"></div>
         ${itemsHtml}
@@ -1151,17 +1164,11 @@
     // --- WHATSAPP RECEIPT ---
     function sendWhatsApp(o) {
       const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
-      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n${o.customer_address ? `Address: ${o.customer_address}\n` : ''}\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
+      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
       const phone = (o.customer_phone || '').replace(/^0/, '92');
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
-
-    setOrderType(orderType);
-
-    // Pichla discount wapas load karo
-    document.getElementById('discount').value = localStorage.getItem('discountValue') ?? 0;
-    setDiscountType(localStorage.getItem('discountType') || 'pkr');
   </script>
 </body>
 </html>
