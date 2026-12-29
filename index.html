@@ -91,6 +91,43 @@
       box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
       overflow-y: auto;
     }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar:not(.open) .sidebar-top {
+      justify-content: center;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .sidebar:not(.open) .brand-stack { display: none; }
+
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      user-select: none;
+    }
+    .brand-heavy {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #facc15;
+    }
+    .brand-spice {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .brand-spice .chilli-i { color: #ef4444; }
+
     .side-btn {
       width: 48px;
       height: 44px;
@@ -105,25 +142,24 @@
       cursor: pointer;
     }
     .side-btn:hover { background: rgba(127, 127, 127, 0.15); }
-    .burger { margin-bottom: 10px; }
 
     .brand-box {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 8px 18px;
+      padding: 0 6px 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .brand-box img {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
       object-fit: cover;
       background: #fff;
       flex-shrink: 0;
     }
-    .brand-name { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.2; white-space: nowrap; }
+    .brand-name { font-weight: 700; font-size: 14px; color: #fff; line-height: 1.2; white-space: nowrap; }
     .brand-sub { font-size: 11px; color: var(--brand); font-weight: 600; white-space: nowrap; }
 
     .nav-label {
@@ -190,6 +226,12 @@
     .sidebar:not(.open) .nav-btn { justify-content: center; padding: 12px 0; margin-bottom: 8px; }
     .sidebar:not(.open) .logout-btn { border: none; padding: 12px 0; }
     .theme-icon { margin-bottom: 8px; }
+
+    /* Theme Icon Switch: Dark = Moon, Light = Sun */
+    .theme-icon .icon-sun { display: none; }
+    .theme-icon .icon-moon { display: block; }
+    :root.light .theme-icon .icon-sun { display: block; }
+    :root.light .theme-icon .icon-moon { display: none; }
 
     /* Hover Tooltip on collapsed vectors */
     [data-tip] { position: relative; }
@@ -521,9 +563,16 @@
   <div id="app-view" class="pos-shell hidden">
     <!-- LEFT SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-      <button type="button" class="side-btn burger" data-tip="Menu" aria-label="Sidebar kholein" onclick="toggleSidebar()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
+      <div class="sidebar-top">
+        <button type="button" class="side-btn burger" data-tip="Menu" aria-label="Sidebar kholein" onclick="toggleSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="brand-stack">
+          <span class="brand-heavy">HEAVY</span>
+          <span class="brand-spice">SP<span class="chilli-i">I</span>CE</span>
+        </div>
+      </div>
+
       <div class="brand-box">
         <img src="logo.png" alt="Heavy Spice Logo" onerror="this.style.display='none'" />
         <div>
@@ -558,7 +607,11 @@
 
       <div class="sidebar-footer">
         <button type="button" class="side-btn theme-icon" data-tip="Theme" aria-label="Theme badlein" onclick="toggleTheme()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
         </button>
         <div class="theme-row">
           <span class="theme-label light-label">Light</span>
