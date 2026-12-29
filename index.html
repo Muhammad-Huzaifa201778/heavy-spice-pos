@@ -166,8 +166,30 @@
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    /* Category Filter Tabs */
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 18px;
     }
+    .cat-btn {
+      background: var(--card);
+      color: #d1d5db;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cat-btn:hover { border-color: var(--accent); color: #fff; }
+    .cat-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -381,6 +403,7 @@
         <section class="products-pane">
           <div class="page-title">Products</div>
           <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
+          <div id="category-tabs" class="cat-bar"></div>
           <div id="pos-menu" class="menu-grid"></div>
         </section>
 
@@ -493,6 +516,7 @@
 
     let menuList = [];
     let cart = [];
+    let selectedCategory = 'All';
 
     sb.auth.getSession().then(({ data }) => {
       if (data.session) startApp();
@@ -551,17 +575,48 @@
       `).join('');
     }
 
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderMenu();
+    }
+
+    function renderCategoryTabs() {
+      const counts = {};
+      menuList.forEach(item => {
+        const cat = (item.category || 'General').trim() || 'General';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      const categories = ['All', ...Object.keys(counts)];
+      if (!categories.includes(selectedCategory)) selectedCategory = 'All';
+
+      document.getElementById('category-tabs').innerHTML = categories.map(cat => {
+        const count = cat === 'All' ? menuList.length : (counts[cat] || 0);
+        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <button type="button" class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${safeCat}')">
+            ${cat} (${count})
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderMenu() {
+      renderCategoryTabs();
       const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
-      const filtered = menuList.filter(item =>
-        !q || item.name.toLowerCase().includes(q) || (item.category || '').toLowerCase().includes(q)
-      );
+
+      const filtered = menuList.filter(item => {
+        const itemCat = (item.category || 'General').trim() || 'General';
+        const matchesCat = selectedCategory === 'All' || itemCat === selectedCategory;
+        const matchesSearch = !q || item.name.toLowerCase().includes(q) || itemCat.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
 
       document.getElementById('pos-menu').innerHTML = filtered.map(item => `
         <div class="menu-card">
           <div class="item-img">Item Image</div>
           <div class="item-title">${item.name}</div>
-          <div class="item-cat">${item.category}</div>
+          <div class="item-cat">${item.category || 'General'}</div>
           <div class="item-price">Rs. ${item.price}</div>
           <button class="add-cart-btn" onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
         </div>
