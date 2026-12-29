@@ -534,13 +534,17 @@
       <!-- TAB 4: ADMIN MENU -->
       <div id="tab-menu" class="panel-wrap hidden">
         <div class="panel">
-          <h3 style="margin-top:0;">Admin Menu Manager</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <h3>Admin Menu Manager</h3>
+            <input type="text" id="search-admin" placeholder="Search Item or Category..." style="width:280px; margin:0;" oninput="renderAdminMenu()" />
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
             <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
             <input type="text" id="m-cat" placeholder="Category" style="flex:1; margin:0;" />
             <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
             <button class="btn" onclick="addMenuItem()">+ Add Item</button>
           </div>
+          <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
@@ -626,7 +630,38 @@
       menuList = data || [];
       renderMenu();
 
-      document.getElementById('admin-menu-tbody').innerHTML = menuList.map(item => `
+      renderAdminMenu();
+    }
+
+    let adminCategory = 'All';
+
+    function setAdminCategory(cat) {
+      adminCategory = cat;
+      renderAdminMenu();
+    }
+
+    function renderAdminMenu() {
+      const catOf = item => (item.category || 'General').trim() || 'General';
+      const categories = ['All', ...new Set(menuList.map(catOf))];
+      if (!categories.includes(adminCategory)) adminCategory = 'All';
+
+      document.getElementById('admin-category-tabs').replaceChildren(...categories.map(cat => {
+        const btn = document.createElement('button');
+        const count = cat === 'All' ? menuList.length : menuList.filter(i => catOf(i) === cat).length;
+        btn.type = 'button';
+        btn.className = 'cat-btn' + (cat === adminCategory ? ' active' : '');
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => setAdminCategory(cat);
+        return btn;
+      }));
+
+      const q = document.getElementById('search-admin').value.trim().toLowerCase();
+      const rows = menuList.filter(item =>
+        (adminCategory === 'All' || catOf(item) === adminCategory) &&
+        (!q || item.name.toLowerCase().includes(q) || catOf(item).toLowerCase().includes(q))
+      );
+
+      document.getElementById('admin-menu-tbody').innerHTML = rows.map(item => `
         <tr>
           <td>${item.name}</td>
           <td>${item.category}</td>
@@ -636,7 +671,7 @@
             <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item.id}')">Delete</button>
           </td>
         </tr>
-      `).join('');
+      `).join('') || '<tr><td colspan="4" style="color:var(--muted);">No items found.</td></tr>';
     }
 
     function setCategory(cat) {
