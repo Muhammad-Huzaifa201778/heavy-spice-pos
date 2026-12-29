@@ -248,56 +248,13 @@
       overflow-y: auto;
     }
     .field-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
-
-    /* Discount Toggle Buttons */
-    .disc-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
-      margin: 4px 0 12px;
-    }
-    .disc-toggle {
-      display: inline-flex;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .disc-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 7px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .disc-btn:hover { color: #fff; }
-    .disc-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
     .cart-list {
-      min-height: 120px;
       max-height: 210px;
       overflow-y: auto;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 6px 0;
       margin: 4px 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .cart-empty {
-      margin: auto;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
     }
     .cart-item {
       display: flex;
@@ -482,14 +439,8 @@
           </div>
 
           <div>
-            <label class="field-label">Discount Amount</label>
-            <div class="disc-row">
-              <input type="number" id="discount" value="0" min="0" style="margin:0;" oninput="saveDiscountPrefs(); renderCart()" />
-              <div class="disc-toggle">
-                <button type="button" id="disc-fixed" class="disc-btn active" onclick="setDiscountType('fixed')">PKR</button>
-                <button type="button" id="disc-percent" class="disc-btn" onclick="setDiscountType('percent')">%</button>
-              </div>
-            </div>
+            <label class="field-label">Discount Amount (PKR)</label>
+            <input type="number" id="discount" value="0" min="0" oninput="renderCart()" />
           </div>
 
           <div id="cart-items" class="cart-list"></div>
@@ -566,43 +517,6 @@
     let menuList = [];
     let cart = [];
     let selectedCategory = 'All';
-    let discountType = 'fixed';
-
-    function safeGetStorage(key) {
-      try { return localStorage.getItem(key); } catch (_e) { return null; }
-    }
-    function safeSetStorage(key, val) {
-      try { localStorage.setItem(key, val); } catch (_e) {}
-    }
-
-    function syncDiscountButtons() {
-      const f = document.getElementById('disc-fixed');
-      const p = document.getElementById('disc-percent');
-      if (f) f.classList.toggle('active', discountType === 'fixed');
-      if (p) p.classList.toggle('active', discountType === 'percent');
-    }
-
-    function loadDiscountPrefs() {
-      const savedVal = safeGetStorage('hs_discount_val');
-      const savedType = safeGetStorage('hs_discount_type');
-      if (savedVal !== null && savedVal !== '') {
-        document.getElementById('discount').value = savedVal;
-      }
-      discountType = (savedType === 'percent') ? 'percent' : 'fixed';
-      syncDiscountButtons();
-    }
-
-    function saveDiscountPrefs() {
-      safeSetStorage('hs_discount_val', document.getElementById('discount').value || '0');
-      safeSetStorage('hs_discount_type', discountType);
-    }
-
-    function setDiscountType(type) {
-      discountType = (type === 'percent') ? 'percent' : 'fixed';
-      syncDiscountButtons();
-      saveDiscountPrefs();
-      renderCart();
-    }
 
     sb.auth.getSession().then(({ data }) => {
       if (data.session) startApp();
@@ -627,7 +541,6 @@
     function startApp() {
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
-      loadDiscountPrefs();
       loadMenu();
       loadOrders();
       loadCustomers();
@@ -770,16 +683,12 @@
             </div>
           </div>
         `;
-      }).join('') || '<div class="cart-empty">Cart is empty</div>';
+      }).join('') || '<p style="color:var(--muted); font-size:13px; text-align:center; padding:12px 0;">Cart khali hai</p>';
 
-      const discInput = Math.max(0, Number(document.getElementById('discount').value) || 0);
-      let discountAmount = discountType === 'percent' ? Math.round((subtotal * Math.min(100, discInput)) / 100) : discInput;
-      discountAmount = Math.min(subtotal, discountAmount);
-
-      const total = Math.max(0, subtotal - discountAmount);
+      const discount = Number(document.getElementById('discount').value) || 0;
+      const total = Math.max(0, subtotal - discount);
       document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal}`;
-      document.getElementById('cart-discount').innerText =
-        discountType === 'percent' ? `- Rs. ${discountAmount} (${Math.min(100, discInput)}%)` : `- Rs. ${discountAmount}`;
+      document.getElementById('cart-discount').innerText = `- Rs. ${discount}`;
       document.getElementById('cart-total').innerText = `Rs. ${total}`;
     }
 
@@ -789,9 +698,8 @@
       const customer_phone = document.getElementById('cust-phone').value.trim();
       const order_type = document.getElementById('order-type').value;
       const payment_method = document.getElementById('pay-method').value;
-      const discInput = Math.max(0, Number(document.getElementById('discount').value) || 0);
+      const discount = Number(document.getElementById('discount').value) || 0;
       const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-      const discount = Math.min(subtotal, discountType === 'percent' ? Math.round((subtotal * Math.min(100, discInput)) / 100) : discInput);
       const total = Math.max(0, subtotal - discount);
 
       if (customer_phone) {
@@ -808,6 +716,7 @@
       cart = [];
       document.getElementById('cust-name').value = '';
       document.getElementById('cust-phone').value = '';
+      document.getElementById('discount').value = 0;
       renderCart();
       loadOrders();
       loadCustomers();
@@ -888,4 +797,11 @@
     // --- WHATSAPP RECEIPT ---
     function sendWhatsApp(o) {
       const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
-      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount
+      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
+      const phone = (o.customer_phone || '').replace(/^0/, '92');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
