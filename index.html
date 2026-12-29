@@ -710,18 +710,18 @@
     const WALK_IN = 'Walk-in Customer';
 
     function setOrderType(type) {
+      const leavingDelivery = orderType === 'Delivery' && type !== 'Delivery';
       orderType = type;
       document.querySelectorAll('.order-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
       const delivery = type === 'Delivery';
       document.getElementById('phone-box').classList.toggle('hidden', !delivery);
       const name = document.getElementById('cust-name');
       document.getElementById('address-box').classList.toggle('hidden', !delivery);
+      // Delivery customer ka naam Takeaway / Dine-in par na jaye
+      if (leavingDelivery) name.value = '';
       if (!delivery) {
-        name.value = WALK_IN;
         document.getElementById('cust-phone').value = '';
         document.getElementById('cust-address').value = '';
-      } else if (name.value === WALK_IN) {
-        name.value = '';
       }
       name.placeholder = delivery ? 'Customer Name' : WALK_IN;
     }
