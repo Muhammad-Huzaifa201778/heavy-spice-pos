@@ -309,4 +309,36 @@
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap
+      gap: 16px;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.15s;
+    }
+    .menu-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .item-img {
+      width: 100%;
+      height: 110px;
+      background: #272b35;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .item-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .item-cat { font-size: 11px; color: var(--muted); }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--brand); margin-bottom: 2px; }
+    .add-cart-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border
