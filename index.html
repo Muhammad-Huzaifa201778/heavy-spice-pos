@@ -367,6 +367,24 @@
     tbody tr:last-child td { border-bottom: none; }
     .panel-wrap .panel { padding-bottom: 0; }
 
+    /* Theme */
+    :root { color-scheme: dark; }
+    .theme-btn {
+      width: 100%; margin-bottom: 8px; padding: 9px 12px; border-radius: 8px; cursor: pointer;
+      background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 13px;
+    }
+    :root.light {
+      color-scheme: light;
+      --bg: #f3f4f6; --sidebar: #ffffff; --card: #ffffff; --border: #dfe3e8; --text: #111827; --muted: #6b7280;
+    }
+    .light .brand-name, .light .item-title, .light .sum-row.final, .light .login-box h2 { color: var(--text) !important; }
+    .light .nav-btn, .light .cat-btn:not(.active), .light .sum-row:not(.discount):not(.final) { color: #374151; }
+    .light .nav-btn:hover, .light .nav-btn.active, .light .suggest-item:hover { background: #eceef2; color: var(--text); }
+    .light .item-img { background: #eceef2; }
+    .light .qty-btn, .light .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .light .cart-item { border-bottom-color: var(--border); }
+    .light .sum-row.discount { color: #dc2626; }
+
     /* Responsive Mobile */
     @media (max-width: 960px) {
       .pos-shell { grid-template-columns: 1fr; }
@@ -453,6 +471,7 @@
       </button>
 
       <div class="sidebar-footer">
+        <button type="button" id="theme-btn" class="theme-btn" onclick="toggleTheme()">☀️ Light Theme</button>
         <button class="logout-btn" onclick="logout()">Logout</button>
       </div>
     </aside>
@@ -607,6 +626,19 @@
     const SUPABASE_URL = "https://ddhicpyzhisrphdwusud.supabase.co";
     const SUPABASE_KEY = "sb_publishable_q7_TD8fc3jq-71K5M2DZYQ_boa5neEA";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Theme browser mein yaad rehta hai
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('light', theme === 'light');
+      document.getElementById('theme-btn').innerText = theme === 'light' ? '🌙 Dark Theme' : '☀️ Light Theme';
+      localStorage.setItem('theme', theme);
+    }
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+    }
+
+    applyTheme(localStorage.getItem('theme') || 'dark');
 
     let menuList = [];
     let cart = [];
