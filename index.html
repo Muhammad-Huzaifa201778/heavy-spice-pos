@@ -446,7 +446,7 @@
 
           <div id="phone-box" class="hidden">
             <label class="field-label">Contact Number</label>
-            <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" />
+            <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" list="customer-suggestions" autocomplete="off" oninput="fillCustomer()" />
           </div>
 
           <div id="address-box" class="hidden">
@@ -535,6 +535,8 @@
       </div>
     </main>
   </div>
+
+  <datalist id="customer-suggestions"></datalist>
 
   <!-- THERMAL PRINT RECEIPT AREA -->
   <div id="print-area"></div>
@@ -709,8 +711,40 @@
         name.value = WALK_IN;
         document.getElementById('cust-phone').value = '';
         document.getElementById('cust-address').value = '';
-      } else if (!name.value) {
-        name.value = WALK_IN;
+      } else if (name.value === WALK_IN) {
+        name.value = '';
+      }
+      name.placeholder = delivery ? 'Customer Name' : WALK_IN;
+    }
+
+    let customerList = [];
+    let autoFilledPhone = '';
+
+    // Saved number likhte hi naam aur pichla address bhar do
+    async function fillCustomer() {
+      const phone = document.getElementById('cust-phone').value.trim();
+      const name = document.getElementById('cust-name');
+      const address = document.getElementById('cust-address');
+      const customer = customerList.find(c => c.phone === phone);
+
+      // Number badalne par pichle customer ki details hata do
+      if (autoFilledPhone && autoFilledPhone !== phone) {
+        name.value = '';
+        address.value = '';
+        autoFilledPhone = '';
+      }
+      if (!customer) return;
+
+      autoFilledPhone = phone;
+      name.value = customer.name === 'Walk-in' ? '' : customer.name;
+      address.value = '';
+
+      const { data } = await sb.from('orders').select('customer_address')
+        .eq('customer_phone', phone).not('customer_address', 'is', null)
+        .order('created_at', { ascending: false }).limit(1);
+
+      if (document.getElementById('cust-phone').value.trim() === phone && !address.value && data && data[0]) {
+        address.value = data[0].customer_address;
       }
     }
 
@@ -788,8 +822,9 @@
 
       printReceipt(data);
       cart = [];
-      document.getElementById('cust-name').value = WALK_IN;
+      document.getElementById('cust-name').value = '';
       document.getElementById('cust-address').value = '';
+      autoFilledPhone = '';
       document.getElementById('cust-phone').value = '';
       setOrderType(orderType);
       renderCart();
@@ -831,6 +866,10 @@
     // --- CUSTOMERS ---
     async function loadCustomers() {
       const { data } = await sb.from('customers').select('*').order('created_at', { ascending: false });
+      customerList = data || [];
+      document.getElementById('customer-suggestions').replaceChildren(
+        ...customerList.map(c => new Option(c.name, c.phone))
+      );
       document.getElementById('customers-tbody').innerHTML = (data || []).map(c => `
         <tr>
           <td>${c.name}</td>
