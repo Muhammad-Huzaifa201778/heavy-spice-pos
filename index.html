@@ -668,6 +668,8 @@
       .r-row { display: flex; justify-content: space-between; }
     }
     /* Add-item picture picker */
+    .pic-icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    #i-pic-btn.pic-wide { width: 100%; height: 39px; border-radius: 8px; opacity: 0.5; }
     .pic-wrap { position: relative; display: flex; align-items: center; }
     .pic-box { position: absolute; top: calc(100% + 8px); right: 0; z-index: 15; width: 156px; padding: 14px; display: flex; flex-direction: column; gap: 14px; background: #f6f5f3; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
     .pic-box.inline { position: static; width: 100%; flex-direction: row; box-shadow: none; margin: 8px 0 12px; }
@@ -972,7 +974,7 @@
             <input type="text" id="m-cat" placeholder="Category" style="flex:1; margin:0;" />
             <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
             <div class="pic-wrap">
-              <button type="button" class="btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()">Insert Picture</button>
+              <button type="button" class="btn pic-icon-btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M3 16l5-5 5 5M10.5 18.5L16 13l5 5"/></svg> Insert Picture</button>
               <div id="pic-box" class="pic-box hidden">
                 <div id="pic-thumb" class="pic-thumb hidden">
                   <img id="m-preview" alt="Selected picture" />
@@ -1028,7 +1030,7 @@
       <input type="number" id="i-price" min="0" />
       <label class="field-label">Item Picture</label>
       <div style="margin:4px 0 12px;">
-        <button type="button" class="btn" id="i-pic-btn" aria-expanded="false" onclick="toggleEditPicBox()">Insert Picture</button>
+        <button type="button" class="btn pic-icon-btn pic-wide" id="i-pic-btn" aria-expanded="false" onclick="toggleEditPicBox()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M3 16l5-5 5 5M10.5 18.5L16 13l5 5"/></svg> Insert Picture</button>
         <div id="i-pic-box" class="pic-box inline hidden">
           <div id="i-thumb" class="pic-thumb hidden">
             <img id="i-preview" alt="Item picture" />
