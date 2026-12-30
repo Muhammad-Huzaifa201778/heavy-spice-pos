@@ -542,6 +542,8 @@
         padding: 3mm;
       }
       .r-center { text-align: center; }
+      .r-title { font-size: 16px; }
+      .r-chilli { width: 0.45em; height: 1.1em; vertical-align: -0.2em; margin: 0 1px; }
       .r-line { border-top: 1px dashed #000; margin: 6px 0; }
       .r-row { display: flex; justify-content: space-between; }
     }
@@ -1397,7 +1399,7 @@
       `).join('');
 
       document.getElementById('print-area').innerHTML = `
-        <div class="r-center"><strong>HEAVY SPICE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
+        <div class="r-center"><strong class="r-title">HEAVY SP<svg class="r-chilli" viewBox="4 0 18 48" aria-label="I"><path d="M12 2C11 6 13 8 12 11" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M9.500 12C15.500 12 19.500 18.500 17.500 28.500C15.800 36.800 11.500 42.500 5.500 46C8.500 40.500 10.500 34.500 10.200 27.500C9.900 21.500 7.200 16.500 9.500 12Z" fill="#000"/></svg>CE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
         <div class="r-line"></div>
         <div>Customer: ${o.customer_name}</div>
         ${o.customer_phone ? `<div>Contact Number: ${o.customer_phone}</div>` : ''}
