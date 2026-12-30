@@ -529,19 +529,17 @@
     /* Thermal Receipt Print Styles (58mm / 80mm) */
     #print-area { display: none; }
     @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
+      @page { margin: 0; }
+      body { background: #fff; min-height: 0; }
+      body > *:not(#print-area) { display: none !important; }
       #print-area {
         display: block;
-        position: absolute;
-        left: 0;
-        top: 0;
         width: 58mm;
         color: #000;
         background: #fff;
         font-family: monospace;
         font-size: 12px;
-        padding: 4px;
+        padding: 3mm;
       }
       .r-center { text-align: center; }
       .r-line { border-top: 1px dashed #000; margin: 6px 0; }
@@ -1401,9 +1399,11 @@
       document.getElementById('print-area').innerHTML = `
         <div class="r-center"><strong>HEAVY SPICE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
         <div class="r-line"></div>
-        <div>Cust: ${o.customer_name} ${o.customer_phone ? '(' + o.customer_phone + ')' : ''}</div>
+        <div>Customer: ${o.customer_name}</div>
+        ${o.customer_phone ? `<div>Contact Number: ${o.customer_phone}</div>` : ''}
         ${o.customer_address ? `<div>Address: ${o.customer_address}</div>` : ''}
-        <div>Type: ${o.order_type} | Pay: ${o.payment_method}</div>
+        <div>Order Type: ${o.order_type}</div>
+        <div>Payment: ${o.payment_method}</div>
         <div class="r-line"></div>
         ${itemsHtml}
         <div class="r-line"></div>
