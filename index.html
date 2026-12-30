@@ -667,6 +667,16 @@
       .r-line { border-top: 1px dashed #000; margin: 6px 0; }
       .r-row { display: flex; justify-content: space-between; }
     }
+    /* Add-item picture picker */
+    .pic-wrap { position: relative; display: flex; align-items: center; }
+    .pic-btn { border: none; border-radius: 999px; padding: 11px 18px; background: #e8e8e8; color: #1e7d4f; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .pic-btn:hover { background: #dedede; }
+    .pic-box { position: absolute; top: calc(100% + 8px); right: 0; z-index: 15; width: 156px; padding: 14px; display: flex; flex-direction: column; gap: 14px; background: #f6f5f3; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+    .pic-thumb { position: relative; }
+    .pic-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+    .pic-thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 16px; cursor: pointer; }
+    .pic-add { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 6px; background: #fff; color: #111; font-size: 12px; cursor: pointer; }
+
   </style>
 </head>
 <body>
@@ -961,9 +971,20 @@
             <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
             <input type="text" id="m-cat" placeholder="Category" style="flex:1; margin:0;" />
             <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
-            <label style="flex:1 1 220px; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">Picture
-              <input type="file" id="m-file" accept="image/*" style="margin:0; flex:1; min-width:0;" />
-            </label>
+            <div class="pic-wrap">
+              <button type="button" class="pic-btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()">Insert Picture</button>
+              <div id="pic-box" class="pic-box hidden">
+                <div id="pic-thumb" class="pic-thumb hidden">
+                  <img id="m-preview" alt="Selected picture" />
+                  <button type="button" aria-label="Remove picture" onclick="clearPic()">&times;</button>
+                </div>
+                <button type="button" class="pic-add" onclick="document.getElementById('m-file').click()">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  Add images
+                </button>
+                <input type="file" id="m-file" accept="image/*" class="hidden" onchange="previewPic()" />
+              </div>
+            </div>
             <button class="btn" onclick="addMenuItem()">+ Add Item</button>
           </div>
           <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
@@ -1278,11 +1299,40 @@
       }
       const { error } = await sb.from('menu_items').insert([{ name, category, price, image_url }]);
       if (error) return alert('Error: ' + error.message);
-      fileInput.value = '';
+      clearPic();
+      document.getElementById('pic-box').classList.add('hidden');
+      document.getElementById('pic-btn').setAttribute('aria-expanded', 'false');
       document.getElementById('m-name').value = '';
       document.getElementById('m-price').value = '';
       loadMenu();
     }
+
+    function togglePicBox() {
+      const hidden = document.getElementById('pic-box').classList.toggle('hidden');
+      document.getElementById('pic-btn').setAttribute('aria-expanded', String(!hidden));
+    }
+
+    function previewPic() {
+      const file = document.getElementById('m-file').files[0];
+      const img = document.getElementById('m-preview');
+      if (img.src) URL.revokeObjectURL(img.src);
+      if (file) img.src = URL.createObjectURL(file);
+      else img.removeAttribute('src');
+      document.getElementById('pic-thumb').classList.toggle('hidden', !file);
+    }
+
+    function clearPic() {
+      document.getElementById('m-file').value = '';
+      previewPic();
+    }
+
+    // Clicking anywhere else closes the picture box
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.pic-wrap')) {
+        document.getElementById('pic-box').classList.add('hidden');
+        document.getElementById('pic-btn').setAttribute('aria-expanded', 'false');
+      }
+    });
 
     let editingItemId = null;
     let editingImage = null;
