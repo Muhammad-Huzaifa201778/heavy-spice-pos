@@ -1258,7 +1258,7 @@
       const row = (a, b) => `<div class="detail-row"><span>${a}</span><span style="text-align:right;">${b}</span></div>`;
       document.getElementById('order-detail').innerHTML =
         `<h3 style="margin-bottom:10px;">Order #${o.receipt_no}</h3>` +
-        row('Time', new Date(o.created_at).toLocaleString()) +
+        row('Time', formatDate(o.created_at)) +
         row('Time elapsed', elapsed(o.created_at)) +
         row('Type', esc(o.order_type)) +
         row('Payment', esc(o.payment_method)) +
@@ -1304,7 +1304,7 @@
       document.getElementById('orders-tbody').innerHTML = filtered.map(o => `
         <tr>
           <td>#${o.receipt_no}</td>
-          <td>${new Date(o.created_at).toLocaleString()}</td>
+          <td>${formatDate(o.created_at)}</td>
           <td>${o.customer_name}<br><small style="color:var(--muted);">${o.customer_phone || ''}</small></td>
           <td>${o.order_type} / ${o.payment_method}</td>
           <td><strong>Rs. ${o.total}</strong></td>
@@ -1392,6 +1392,14 @@
       }
     }
 
+    // Example: 30/Dec/26, 4:54 AM
+    function formatDate(value) {
+      const d = new Date(value);
+      const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+      const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      return `${String(d.getDate()).padStart(2, '0')}/${month}/${String(d.getFullYear()).slice(-2)}, ${time}`;
+    }
+
     // --- THERMAL PRINT (58mm/80mm) ---
     function printReceipt(o) {
       const itemsHtml = o.items.map(i => `
@@ -1399,7 +1407,7 @@
       `).join('');
 
       document.getElementById('print-area').innerHTML = `
-        <div class="r-center"><strong class="r-title">HEAVY SP<svg class="r-chilli" viewBox="4 0 18 48" aria-label="I"><path d="M12 2C11 6 13 8 12 11" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M9.500 12C15.500 12 19.500 18.500 17.500 28.500C15.800 36.800 11.500 42.500 5.500 46C8.500 40.500 10.500 34.500 10.200 27.500C9.900 21.500 7.200 16.500 9.500 12Z" fill="#000"/></svg>CE</strong><br>Receipt #${o.receipt_no}<br>${new Date(o.created_at).toLocaleString()}</div>
+        <div class="r-center"><strong class="r-title">HEAVY SP<svg class="r-chilli" viewBox="4 0 18 48" aria-label="I"><path d="M12 2C11 6 13 8 12 11" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M9.500 12C15.500 12 19.500 18.500 17.500 28.500C15.800 36.800 11.500 42.500 5.500 46C8.500 40.500 10.500 34.500 10.200 27.500C9.900 21.500 7.200 16.500 9.500 12Z" fill="#000"/></svg>CE</strong><br>Receipt #${o.receipt_no}<br>${formatDate(o.created_at)}</div>
         <div class="r-line"></div>
         <div>Customer: ${o.customer_name}</div>
         ${o.customer_phone ? `<div>Contact Number: ${o.customer_phone}</div>` : ''}
@@ -1420,7 +1428,7 @@
     // --- WHATSAPP RECEIPT ---
     function sendWhatsApp(o) {
       const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
-      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${new Date(o.created_at).toLocaleString()}\n${o.customer_address ? `Address: ${o.customer_address}\n` : ''}\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
+      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${formatDate(o.created_at)}\n${o.customer_address ? `Address: ${o.customer_address}\n` : ''}\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
       const phone = (o.customer_phone || '').replace(/^0/, '92');
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
