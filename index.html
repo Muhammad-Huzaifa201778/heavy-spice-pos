@@ -648,6 +648,19 @@
 
     /* Thermal Receipt Print Styles (58mm / 80mm) */
     #print-area { display: none; }
+    /* Category arrows: computers only (phones keep swiping) */
+    .cat-arrow { display: none; }
+    @media screen and (min-width: 701px) and (hover: hover) and (pointer: fine) {
+      .cat-scroll { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; min-width: 0; }
+      .cat-scroll .cat-bar { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin: 0 !important; scrollbar-width: none; }
+      .cat-scroll .cat-btn { flex-shrink: 0; white-space: nowrap; }
+      .cat-arrow {
+        display: block; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+        background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 20px; line-height: 1;
+      }
+      .cat-arrow:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    }
+
     @media print {
       @page { margin: 0; }
       body { background: #fff; min-height: 0; }
@@ -862,7 +875,11 @@
         <section class="products-pane">
           <div class="page-title">Products</div>
           <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
-          <div id="category-tabs" class="cat-bar"></div>
+          <div class="cat-scroll">
+            <button type="button" class="cat-arrow" aria-label="Scroll categories left" onclick="scrollCats(this, -1)">&#8249;</button>
+            <div id="category-tabs" class="cat-bar"></div>
+            <button type="button" class="cat-arrow" aria-label="Scroll categories right" onclick="scrollCats(this, 1)">&#8250;</button>
+          </div>
           <div id="pos-menu" class="menu-grid"></div>
         </section>
 
@@ -989,7 +1006,11 @@
             </div>
             <button class="btn" onclick="addMenuItem()">+ Add Item</button>
           </div>
-          <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
+          <div class="cat-scroll">
+            <button type="button" class="cat-arrow" aria-label="Scroll categories left" onclick="scrollCats(this, -1)">&#8249;</button>
+            <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
+            <button type="button" class="cat-arrow" aria-label="Scroll categories right" onclick="scrollCats(this, 1)">&#8250;</button>
+          </div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
@@ -1258,6 +1279,11 @@
           <button class="add-cart-btn" onclick="addToCartById('${item.id}')">Add to Cart</button>
         </div>
       `).join('') || '<p style="color:var(--muted);">No items found.</p>';
+    }
+
+    function scrollCats(arrow, direction) {
+      const bar = arrow.parentElement.querySelector('.cat-bar');
+      bar.scrollBy({ left: direction * bar.clientWidth * 0.7, behavior: 'smooth' });
     }
 
     function setAdminCategory(cat) {
