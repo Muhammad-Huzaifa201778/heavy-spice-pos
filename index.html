@@ -667,7 +667,8 @@
 
           <div>
             <label class="field-label">Customer Name</label>
-            <input type="text" id="cust-name" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" />
+            <input type="text" id="cust-name" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" autocomplete="off" oninput="showNameSuggestions()" onblur="setTimeout(hideNameSuggestions, 150)" />
+            <div id="name-suggest-list" class="suggest-list hidden"></div>
           </div>
 
           <div id="phone-box" class="hidden">
@@ -864,6 +865,7 @@
 
     function setOrderType(type) {
       orderType = type;
+      hideNameSuggestions();
       document.querySelectorAll('.order-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.type === type);
       });
@@ -1187,7 +1189,33 @@
       box.classList.remove('hidden');
     }
 
+    // Delivery only: suggest saved customers after 3 letters of the name
+    function showNameSuggestions() {
+      const q = document.getElementById('cust-name').value.trim().toLowerCase();
+      const box = document.getElementById('name-suggest-list');
+      const matches = orderType !== 'Delivery' || q.length < 3 ? [] :
+        customersList.filter(c => (c.name || '').toLowerCase().includes(q)).slice(0, 4);
+
+      box.replaceChildren(...matches.map(c => {
+        const row = document.createElement('div');
+        row.className = 'suggest-item';
+        const name = document.createElement('span');
+        name.textContent = c.name;
+        const phone = document.createElement('small');
+        phone.textContent = c.phone;
+        row.append(name, phone);
+        row.onmousedown = () => pickCustomer(String(c.id));
+        return row;
+      }));
+      box.classList.toggle('hidden', !matches.length);
+    }
+
+    function hideNameSuggestions() {
+      document.getElementById('name-suggest-list').classList.add('hidden');
+    }
+
     function pickCustomer(id) {
+      hideNameSuggestions();
       const c = customersList.find(x => String(x.id) === id);
       if (!c) return;
       document.getElementById('cust-phone').value = c.phone || '';
