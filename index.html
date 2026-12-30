@@ -669,9 +669,9 @@
     }
     /* Add-item picture picker */
     .pic-wrap { position: relative; display: flex; align-items: center; }
-    .pic-btn { border: none; border-radius: 999px; padding: 11px 18px; background: #e8e8e8; color: #1e7d4f; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .pic-btn:hover { background: #dedede; }
     .pic-box { position: absolute; top: calc(100% + 8px); right: 0; z-index: 15; width: 156px; padding: 14px; display: flex; flex-direction: column; gap: 14px; background: #f6f5f3; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+    .pic-box.inline { position: static; width: 100%; flex-direction: row; box-shadow: none; margin: 8px 0 12px; }
+    .pic-box.inline > * { width: 128px; }
     .pic-thumb { position: relative; }
     .pic-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
     .pic-thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 16px; cursor: pointer; }
@@ -972,7 +972,7 @@
             <input type="text" id="m-cat" placeholder="Category" style="flex:1; margin:0;" />
             <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
             <div class="pic-wrap">
-              <button type="button" class="pic-btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()">Insert Picture</button>
+              <button type="button" class="btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()">Insert Picture</button>
               <div id="pic-box" class="pic-box hidden">
                 <div id="pic-thumb" class="pic-thumb hidden">
                   <img id="m-preview" alt="Selected picture" />
@@ -1018,7 +1018,7 @@
   </div>
 
   <div id="item-modal" class="modal hidden">
-    <div class="modal-box">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
       <h3 id="i-title" style="margin-bottom:12px;"></h3>
       <label class="field-label">Item Name</label>
       <input type="text" id="i-name" autocomplete="off" />
@@ -1027,10 +1027,21 @@
       <label class="field-label">Price (PKR)</label>
       <input type="number" id="i-price" min="0" />
       <label class="field-label">Item Picture</label>
-      <input type="file" id="i-file" accept="image/*" onchange="pickImage(this)" />
-      <img id="i-preview" class="item-img hidden" alt="" style="margin-bottom:12px;" />
+      <div style="margin:4px 0 12px;">
+        <button type="button" class="btn" id="i-pic-btn" aria-expanded="false" onclick="toggleEditPicBox()">Insert Picture</button>
+        <div id="i-pic-box" class="pic-box inline hidden">
+          <div id="i-thumb" class="pic-thumb hidden">
+            <img id="i-preview" alt="Item picture" />
+            <button type="button" aria-label="Remove picture" onclick="removeImage()">&times;</button>
+          </div>
+          <button type="button" class="pic-add" onclick="document.getElementById('i-file').click()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Add images
+          </button>
+          <input type="file" id="i-file" accept="image/*" class="hidden" onchange="pickImage(this)" />
+        </div>
+      </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" id="i-remove" class="btn btn-danger hidden" style="margin-right:auto;" onclick="removeImage()">Remove Picture</button>
         <button class="btn btn-secondary" onclick="closeItemEdit()">Cancel</button>
         <button class="btn btn-success" onclick="saveItem()">Save</button>
       </div>
@@ -1337,11 +1348,17 @@
     let editingItemId = null;
     let editingImage = null;
 
+    function toggleEditPicBox(open) {
+      const box = document.getElementById('i-pic-box');
+      if (open === undefined) box.classList.toggle('hidden');
+      else box.classList.toggle('hidden', !open);
+      document.getElementById('i-pic-btn').setAttribute('aria-expanded', String(!box.classList.contains('hidden')));
+    }
+
     function showPreview() {
       const img = document.getElementById('i-preview');
-      img.classList.toggle('hidden', !editingImage);
+      document.getElementById('i-thumb').classList.toggle('hidden', !editingImage);
       if (editingImage) img.src = editingImage;
-      document.getElementById('i-remove').classList.toggle('hidden', !editingImage);
     }
 
     function openItemEdit(id) {
@@ -1355,6 +1372,7 @@
       document.getElementById('i-price').value = item.price;
       document.getElementById('i-file').value = '';
       showPreview();
+      toggleEditPicBox(false);
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
