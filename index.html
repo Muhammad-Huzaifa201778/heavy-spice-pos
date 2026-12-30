@@ -583,6 +583,9 @@
       .page-title { display: none; }
       .search-input { padding: 9px 12px; margin-bottom: 8px; }
       .cat-bar { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 8px; }
+      /* No visible scrollbar line; swiping still works */
+      .cat-bar, #pending-list { scrollbar-width: none; }
+      .cat-bar::-webkit-scrollbar, #pending-list::-webkit-scrollbar { display: none; }
       .cat-btn { flex-shrink: 0; }
       .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .pos-layout:not(.no-pending) .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
