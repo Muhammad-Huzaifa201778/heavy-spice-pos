@@ -648,19 +648,6 @@
 
     /* Thermal Receipt Print Styles (58mm / 80mm) */
     #print-area { display: none; }
-    /* Category arrows: computers only (phones keep swiping) */
-    .cat-arrow { display: none; }
-    @media screen and (min-width: 701px) and (hover: hover) and (pointer: fine) {
-      .cat-scroll { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; min-width: 0; }
-      .cat-scroll .cat-bar { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin: 0 !important; scrollbar-width: none; }
-      .cat-scroll .cat-btn { flex-shrink: 0; white-space: nowrap; }
-      .cat-arrow {
-        display: block; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-        background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 20px; line-height: 1;
-      }
-      .cat-arrow:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-    }
-
     @media print {
       @page { margin: 0; }
       body { background: #fff; min-height: 0; }
@@ -875,11 +862,7 @@
         <section class="products-pane">
           <div class="page-title">Products</div>
           <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
-          <div class="cat-scroll">
-            <button type="button" class="cat-arrow" aria-label="Scroll categories left" onclick="scrollCats(this, -1)">&#8249;</button>
-            <div id="category-tabs" class="cat-bar"></div>
-            <button type="button" class="cat-arrow" aria-label="Scroll categories right" onclick="scrollCats(this, 1)">&#8250;</button>
-          </div>
+          <div id="category-tabs" class="cat-bar"></div>
           <div id="pos-menu" class="menu-grid"></div>
         </section>
 
@@ -1006,11 +989,7 @@
             </div>
             <button class="btn" onclick="addMenuItem()">+ Add Item</button>
           </div>
-          <div class="cat-scroll">
-            <button type="button" class="cat-arrow" aria-label="Scroll categories left" onclick="scrollCats(this, -1)">&#8249;</button>
-            <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
-            <button type="button" class="cat-arrow" aria-label="Scroll categories right" onclick="scrollCats(this, 1)">&#8250;</button>
-          </div>
+          <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
@@ -1234,11 +1213,75 @@
 
     // --- MENU FUNCTIONS ---
     async function loadMenu() {
+      await loadCategoryOrder();
       const { data } = await sb.from('menu_items').select('*').order('created_at', { ascending: true });
       menuList = data || [];
       renderMenu();
       renderAdminMenu();
     }
+
+    // --- CATEGORY ORDER (drag on a computer, saved for every device) ---
+    let categoryOrder = [];
+
+    async function loadCategoryOrder() {
+      const { data } = await sb.from('app_settings').select('value').eq('key', 'category_order').maybeSingle();
+      if (data) categoryOrder = data.value || [];
+    }
+
+    function sortCategories(names) {
+      const rank = name => categoryOrder.includes(name) ? categoryOrder.indexOf(name) : categoryOrder.length;
+      return [...names].sort((a, b) => rank(a) - rank(b));
+    }
+
+    async function moveCategory(from, to) {
+      const names = sortCategories([...new Set(menuList.map(i => (i.category || 'General').trim() || 'General'))]);
+      const start = names.indexOf(from);
+      const end = names.indexOf(to);
+      if (start < 0 || end < 0 || start === end) return;
+      names.splice(end, 0, names.splice(start, 1)[0]);
+
+      const previous = categoryOrder;
+      categoryOrder = names;
+      renderMenu();
+      renderAdminMenu();
+
+      const { error } = await sb.from('app_settings').upsert({ key: 'category_order', value: names });
+      if (error) {
+        categoryOrder = previous;
+        renderMenu();
+        renderAdminMenu();
+        alert('Category order not saved: ' + error.message);
+      }
+    }
+
+    function enableCategoryDrag(barId) {
+      // Computers only: phones just show the saved order
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const bar = document.getElementById(barId);
+      const nameOf = el => el.closest('.cat-btn')?.textContent.trim().replace(/\s*\(\d+\)$/, '');
+      let dragged = null;
+
+      const markButtons = () => bar.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.draggable = nameOf(btn) !== 'All';
+      });
+      new MutationObserver(markButtons).observe(bar, { childList: true });
+      markButtons();
+
+      bar.addEventListener('dragstart', e => {
+        dragged = nameOf(e.target);
+        e.dataTransfer.setData('text/plain', dragged);
+      });
+      bar.addEventListener('dragover', e => { if (dragged) e.preventDefault(); });
+      bar.addEventListener('drop', e => {
+        e.preventDefault();
+        const target = e.target.closest('.cat-btn');
+        if (dragged && target) moveCategory(dragged, nameOf(target));
+        dragged = null;
+      });
+      bar.addEventListener('dragend', () => { dragged = null; });
+    }
+    enableCategoryDrag('category-tabs');
+    enableCategoryDrag('admin-category-tabs');
 
     function setCategory(cat) {
       selectedCategory = cat;
@@ -1251,7 +1294,7 @@
         const cat = (item.category || 'General').trim() || 'General';
         counts[cat] = (counts[cat] || 0) + 1;
       });
-      const categories = ['All', ...Object.keys(counts)];
+      const categories = ['All', ...sortCategories(Object.keys(counts))];
       if (!categories.includes(selectedCategory)) selectedCategory = 'All';
 
       document.getElementById('category-tabs').innerHTML = categories.map(cat => {
@@ -1281,11 +1324,6 @@
       `).join('') || '<p style="color:var(--muted);">No items found.</p>';
     }
 
-    function scrollCats(arrow, direction) {
-      const bar = arrow.parentElement.querySelector('.cat-bar');
-      bar.scrollBy({ left: direction * bar.clientWidth * 0.7, behavior: 'smooth' });
-    }
-
     function setAdminCategory(cat) {
       adminCategory = cat;
       renderAdminMenu();
@@ -1293,7 +1331,7 @@
 
     function renderAdminMenu() {
       const catOf = item => (item.category || 'General').trim() || 'General';
-      const categories = ['All', ...new Set(menuList.map(catOf))];
+      const categories = ['All', ...sortCategories([...new Set(menuList.map(catOf))])];
       if (!categories.includes(adminCategory)) adminCategory = 'All';
 
       document.getElementById('admin-category-tabs').replaceChildren(...categories.map(cat => {
