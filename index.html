@@ -810,7 +810,8 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button class="btn btn-secondary" onclick="closeOrder()">Close</button>
         <button class="btn" onclick="printReceipt(pendingList.find(o => String(o.id) === openOrderId))">Print</button>
-        <button class="btn btn-success" onclick="handIn(openOrderId)">Hand In</button>
+        <button class="btn btn-success" onclick="sendWhatsApp(pendingList.find(o => String(o.id) === openOrderId))">WhatsApp</button>
+        <button class="btn btn-danger" onclick="handIn(openOrderId)">Hand In</button>
       </div>
     </div>
   </div>
@@ -1251,7 +1252,7 @@
             <small>${esc(o.order_type)}</small>
             <span class="pending-time">${elapsed(o.created_at)}</span>
           </div>
-          <button class="btn btn-sm btn-success" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
+          <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
         </div>
       `).join('') || '<small style="color:var(--muted);">No pending orders</small>';
     }
@@ -1435,12 +1436,38 @@
     }
 
     // --- WHATSAPP RECEIPT ---
+    // Same content and order as the printed receipt
+    function whatsAppText(o) {
+      const line = '-'.repeat(28);
+      const row = (a, b) => a + ' '.repeat(Math.max(1, 28 - a.length - String(b).length)) + b;
+      const body = [
+        `Receipt #${o.receipt_no}`,
+        formatDate(o.created_at),
+        line,
+        `Customer: ${o.customer_name}`,
+        o.customer_phone && `Contact Number: ${o.customer_phone}`,
+        o.customer_address && `Address: ${o.customer_address}`,
+        `Order Type: ${o.order_type}`,
+        `Payment: ${o.payment_method}`,
+        line,
+        ...o.items.map(i => row(`${i.qty}x ${i.name}`, i.price * i.qty)),
+        line,
+        o.discount > 0 && row('Discount', `-${o.discount}`),
+        row('TOTAL', `Rs. ${o.total}`),
+        line,
+        'Thank you for ordering!'
+      ].filter(Boolean).join('\n');
+      return '*HEAVY SP\u{1F336}\uFE0FCE*\n```\n' + body + '\n```';
+    }
+
     function sendWhatsApp(o) {
-      const itemsText = o.items.map(i => `- ${i.qty}x ${i.name}: Rs. ${i.price * i.qty}`).join('\n');
-      const msg = `*HEAVY SPICE - Receipt #${o.receipt_no}*\n${formatDate(o.created_at)}\n${o.customer_address ? `Address: ${o.customer_address}\n` : ''}\n${itemsText}\n\n${o.discount > 0 ? `Discount: -Rs. ${o.discount}\n` : ''}*Total: Rs. ${o.total}*\nPayment: ${o.payment_method}\n\nThank you for your order!`;
-      const phone = (o.customer_phone || '').replace(/^0/, '92');
-      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      const phone = (o.customer_phone || '').replace(/\D/g, '').replace(/^0/, '92');
+      // Computers open WhatsApp Web directly; phones open the WhatsApp app
+      const base = /Android|iPhone|iPad/i.test(navigator.userAgent)
+        ? 'https://api.whatsapp.com/send'
+        : 'https://web.whatsapp.com/send';
+      const query = (phone ? `phone=${phone}&` : '') + `text=${encodeURIComponent(whatsAppText(o))}`;
+      window.open(`${base}?${query}`, '_blank');
     }
   </script>
 </body>
