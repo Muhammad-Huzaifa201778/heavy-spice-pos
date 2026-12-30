@@ -1278,15 +1278,18 @@
       document.getElementById('order-modal').classList.add('hidden');
     }
 
-    async function handIn(id) {
-      const o = pendingList.find(x => String(x.id) === id);
-      if (!o || !confirm(`Order #${o.receipt_no} - mark as handed in?`)) return;
-      const { data, error } = await sb.from('orders').update({ handed_at: new Date().toISOString() }).eq('id', id).select();
+    async function setHandedAt(id, value) {
+      const { data, error } = await sb.from('orders').update({ handed_at: value }).eq('id', id).select();
       if (error) return alert('Error: ' + error.message);
       if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
       closeOrder();
       loadPending();
+      loadOrders();
     }
+
+    const handIn = id => setHandedAt(id, new Date().toISOString());
+    // Undo an accidental hand in
+    const reopenOrder = id => setHandedAt(id, null);
 
     // Auto-refresh elapsed time and orders from other devices
     setInterval(() => {
@@ -1311,6 +1314,7 @@
           <td>
             <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o).replace(/'/g, '&#39;')})'>Print</button>
             <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>
+            ${o.handed_at ? `<button class="btn btn-sm btn-secondary" onclick="reopenOrder('${o.id}')">Reopen Order</button>` : ''}
             <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
           </td>
         </tr>
