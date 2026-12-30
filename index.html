@@ -277,6 +277,9 @@
       min-height: 100vh;
     }
     .products-pane { padding: 20px 24px; }
+    /* Hide the pending column when there are no pending orders */
+    .pos-layout.no-pending { grid-template-columns: minmax(0, 1fr) 340px; }
+    .no-pending .pending-pane { display: none; }
     .pending-pane { background: var(--sidebar); border-right: 1px solid var(--border); padding: 20px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
     .pending-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
     .pending-card:hover { border-color: var(--accent); }
@@ -521,7 +524,7 @@
 
     /* Responsive Mobile */
     @media (max-width: 960px) {
-      .pos-layout { grid-template-columns: 1fr; }
+      .pos-layout, .pos-layout.no-pending { grid-template-columns: 1fr; }
       .pending-pane { position: relative; height: auto; max-height: 260px; border-right: none; border-bottom: 1px solid var(--border); }
       .cart-pane { position: relative; height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
@@ -640,7 +643,7 @@
     <!-- MAIN CONTENT -->
     <main class="main-area">
       <!-- TAB 1: BILLING / POS -->
-      <div id="tab-pos" class="pos-layout">
+      <div id="tab-pos" class="pos-layout no-pending">
         <aside class="pending-pane">
           <h3 style="font-size:15px; margin-bottom:10px;">Pending Orders <span id="pending-count"></span></h3>
           <div id="pending-list"></div>
@@ -1230,6 +1233,7 @@
     async function loadPending() {
       const { data, error } = await sb.from('orders').select('*').is('handed_at', null).order('created_at', { ascending: true });
       if (error) {
+        document.getElementById('tab-pos').classList.remove('no-pending');
         document.getElementById('pending-list').innerHTML = `<small style="color:var(--danger);">${esc(error.message)}</small>`;
         return;
       }
@@ -1238,6 +1242,7 @@
     }
 
     function renderPending() {
+      document.getElementById('tab-pos').classList.toggle('no-pending', !pendingList.length);
       document.getElementById('pending-count').textContent = `(${pendingList.length})`;
       document.getElementById('pending-list').innerHTML = pendingList.map(o => `
         <div class="pending-card" onclick="openOrder('${o.id}')">
