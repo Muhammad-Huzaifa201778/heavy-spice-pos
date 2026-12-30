@@ -620,6 +620,24 @@
       #tab-orders td:last-child .btn, #tab-customers td:last-child .btn, #tab-menu td:last-child .btn { margin: 0 2px 4px 0; padding: 9px 12px; }
     }
 
+    /* Edit order */
+    .edit-btn { width: 36px; height: 36px; flex-shrink: 0; border: none; border-radius: 50%; background: #1f2026; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform 0.2s; }
+    :root:not(.light) .edit-btn { background: #3a3f4b; }
+    .edit-btn:hover { transform: scale(1.1); }
+    .edit-btn:hover svg { animation: scribble 0.6s ease-in-out; }
+    @keyframes scribble { 25% { transform: rotate(-18deg) translateX(-2px); } 60% { transform: rotate(10deg) translateX(2px); } }
+    @media (prefers-reduced-motion: reduce) { .edit-btn:hover svg { animation: none; } }
+    .pending-actions { display: flex; align-items: center; gap: 6px; }
+    .od-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .od-head h3 { font-size: 20px; }
+    .od-head small { color: var(--muted); font-size: 12px; }
+    .od-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+    .od-box .detail-row > span:first-child { color: var(--muted); }
+    .od-box.od-items .detail-row > span:first-child { color: var(--text); }
+    .od-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding: 6px 2px 0; }
+    .od-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+    .od-actions .btn { padding: 11px 4px; }
+
     /* Thermal Receipt Print Styles (58mm / 80mm) */
     #print-area { display: none; }
     @media print {
@@ -819,7 +837,7 @@
 
         <aside class="cart-pane">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="font-size:17px;">Current Bill</h3>
+            <h3 id="bill-title" style="font-size:17px;">Current Bill</h3>
             <button type="button" class="btn btn-sm btn-secondary close-bill" onclick="document.body.classList.remove('bill-open')">← Back to items</button>
           </div>
 
@@ -872,6 +890,7 @@
             <div class="sum-row discount"><span>Discount:</span><span id="cart-discount">- Rs. 0</span></div>
             <div class="sum-row final"><span>Final Total:</span><span id="cart-total">Rs. 0</span></div>
             <button class="complete-sale-btn" onclick="completeOrder()">Complete Sale</button>
+            <button type="button" id="cancel-edit" class="btn btn-secondary hidden" onclick="endEdit()">Cancel Edit</button>
           </div>
         </aside>
       </div>
@@ -972,7 +991,7 @@
   <div id="order-modal" class="modal hidden">
     <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
       <div id="order-detail"></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <div class="od-actions">
         <button class="btn btn-secondary" onclick="closeOrder()">Close</button>
         <button class="btn" onclick="printReceipt(pendingList.find(o => String(o.id) === openOrderId))">Print</button>
         <button class="btn btn-success" onclick="sendWhatsApp(pendingList.find(o => String(o.id) === openOrderId))">WhatsApp</button>
@@ -1075,6 +1094,7 @@
     }
 
     function saveDiscount() {
+      if (editingOrderId) return;
       localStorage.setItem('hs_disc_val', document.getElementById('discount').value || '0');
     }
 
@@ -1426,22 +1446,74 @@
         await sb.from('customers').upsert([payload], { onConflict: 'phone' });
       }
 
-      const { data, error } = await sb.from('orders').insert([{
-        customer_name, customer_phone, order_type: orderType, payment_method, discount, total, items: cart, ...(customer_address && { customer_address })
-      }]).select().single();
+      const fields = { customer_name, customer_phone, order_type: orderType, payment_method, discount, total, items: cart, ...(customer_address && { customer_address }) };
+      if (editingOrderId && !customer_address && editingHadAddress) fields.customer_address = null;
+      const { data, error } = editingOrderId
+        ? await sb.from('orders').update(fields).eq('id', editingOrderId).select().single()
+        : await sb.from('orders').insert([fields]).select().single();
 
       if (error) return alert('Error: ' + error.message);
 
       document.body.classList.remove('bill-open');
       printReceipt(data);
-      cart = [];
-      document.getElementById('cust-name').value = '';
-      document.getElementById('cust-phone').value = '';
-      document.getElementById('cust-address').value = '';
-      renderCart();
+      if (editingOrderId) endEdit();
+      else clearBill();
       loadOrders();
       loadCustomers();
       loadPending();
+    }
+
+    // --- EDIT A PENDING ORDER ---
+    let editingOrderId = null;
+    let editingHadAddress = false;
+    const pencil = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="m14 6 3 3"/></svg>';
+
+    function clearBill() {
+      cart = [];
+      ['cust-name', 'cust-phone', 'cust-address'].forEach(f => document.getElementById(f).value = '');
+      renderCart();
+    }
+
+    function setEditLabels(receipt) {
+      document.getElementById('bill-title').textContent = receipt ? `Editing Order #${receipt}` : 'Current Bill';
+      document.querySelector('.complete-sale-btn').textContent = receipt ? 'Update Order' : 'Complete Sale';
+      document.getElementById('cancel-edit').classList.toggle('hidden', !receipt);
+    }
+
+    function editOrder(id) {
+      const o = pendingList.find(x => String(x.id) === String(id));
+      if (!o) return;
+      if (!editingOrderId && cart.length && !confirm('The current bill will be cleared. Continue?')) return;
+      closeOrder();
+      clearBill();
+      editingOrderId = o.id;
+      editingHadAddress = !!o.customer_address;
+      setOrderType(o.order_type);
+      document.getElementById('cust-name').value = o.customer_name === 'Walk-in' ? '' : o.customer_name || '';
+      document.getElementById('cust-phone').value = o.customer_phone || '';
+      document.getElementById('cust-address').value = o.customer_address || '';
+      document.getElementById('pay-method').value = o.payment_method;
+      // Saved discount is an amount in PKR
+      discountType = 'pkr';
+      document.getElementById('disc-pkr').classList.add('active');
+      document.getElementById('disc-percent').classList.remove('active');
+      document.getElementById('discount-label').textContent = 'Discount Amount (PKR)';
+      document.getElementById('discount').value = o.discount || 0;
+      cart = o.items.map(i => ({ ...i }));
+      setEditLabels(o.receipt_no);
+      renderCart();
+      document.body.classList.add('bill-open');
+    }
+
+    function endEdit() {
+      editingOrderId = null;
+      setEditLabels(null);
+      clearBill();
+      discountType = localStorage.getItem('hs_disc_type') === 'percent' ? 'percent' : 'pkr';
+      document.getElementById('discount').value = 0;
+      loadDiscountPrefs();
+      setOrderType('Takeaway');
+      document.body.classList.remove('bill-open');
     }
 
     // --- PENDING ORDERS (left side of POS) ---
@@ -1478,7 +1550,10 @@
             <small>${esc(o.order_type)}</small>
             <span class="pending-time">${elapsed(o.created_at)}</span>
           </div>
-          <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
+          <div class="pending-actions">
+            <button type="button" class="edit-btn" title="Edit order" aria-label="Edit order" onclick="event.stopPropagation(); editOrder('${o.id}')">${pencil}</button>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
+          </div>
         </div>
       `).join('') || '<small style="color:var(--muted);">No pending orders</small>';
     }
@@ -1489,19 +1564,19 @@
       openOrderId = id;
       const row = (a, b) => `<div class="detail-row"><span>${a}</span><span style="text-align:right;">${b}</span></div>`;
       document.getElementById('order-detail').innerHTML =
-        `<h3 style="margin-bottom:10px;">Order #${o.receipt_no}</h3>` +
-        row('Time', formatDate(o.created_at)) +
-        row('Time elapsed', elapsed(o.created_at)) +
+        `<div class="od-head"><div><h3>Order #${o.receipt_no}</h3><small>${formatDate(o.created_at)} (${elapsed(o.created_at)})</small></div>` +
+        `<button type="button" class="edit-btn" title="Edit order" aria-label="Edit order" onclick="editOrder('${o.id}')">${pencil}</button></div>` +
+        '<div class="od-box">' +
         row('Type', esc(o.order_type)) +
         row('Payment', esc(o.payment_method)) +
         row('Customer', esc(o.customer_name)) +
         (o.customer_phone ? row('Contact', esc(o.customer_phone)) : '') +
         (o.customer_address ? row('Address', esc(o.customer_address)) : '') +
-        '<hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">' +
+        '</div><div class="od-box od-items">' +
         o.items.map(i => row(`${i.qty}x ${esc(i.name)}`, `Rs. ${i.price * i.qty}`)).join('') +
-        '<hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">' +
+        '</div>' +
         (o.discount > 0 ? row('Discount', `- Rs. ${o.discount}`) : '') +
-        row('<strong>Total</strong>', `<strong>Rs. ${o.total}</strong>`);
+        `<div class="od-total"><span>Total</span><span>Rs. ${o.total}</span></div>`;
       document.getElementById('order-modal').classList.remove('hidden');
     }
 
@@ -1514,6 +1589,7 @@
       const { data, error } = await sb.from('orders').update({ handed_at: value }).eq('id', id).select();
       if (error) return alert('Error: ' + error.message);
       if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
+      if (String(editingOrderId) === String(id)) endEdit();
       closeOrder();
       loadPending();
       loadOrders();
@@ -1556,6 +1632,7 @@
     async function deleteOrder(id) {
       if (confirm('Permanently delete this order?')) {
         await sb.from('orders').delete().eq('id', id);
+        if (String(editingOrderId) === String(id)) endEdit();
         loadOrders();
         loadPending();
       }
