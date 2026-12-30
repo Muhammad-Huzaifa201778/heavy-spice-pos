@@ -667,19 +667,19 @@
 
           <div>
             <label class="field-label">Customer Name</label>
-            <input type="text" id="cust-name" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" autocomplete="off" oninput="showNameSuggestions()" onblur="setTimeout(hideNameSuggestions, 150)" />
+            <input type="text" id="cust-name" name="hs-field-0" autocomplete="one-time-code" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" oninput="showNameSuggestions()" onblur="setTimeout(hideNameSuggestions, 150)" />
             <div id="name-suggest-list" class="suggest-list hidden"></div>
           </div>
 
           <div id="phone-box" class="hidden">
             <label class="field-label">Contact Number</label>
-            <input type="text" id="cust-phone" placeholder="03XXXXXXXXX" autocomplete="off" oninput="fillCustomer(); showSuggestions()" onblur="setTimeout(() => document.getElementById('suggest-list').classList.add('hidden'), 150)" />
+            <input type="text" id="cust-phone" name="hs-field-1" autocomplete="one-time-code" placeholder="03XXXXXXXXX" oninput="fillCustomer(); showSuggestions()" onblur="setTimeout(() => document.getElementById('suggest-list').classList.add('hidden'), 150)" />
             <div id="suggest-list" class="suggest-list hidden"></div>
           </div>
 
           <div id="address-box" class="hidden">
             <label class="field-label">Address</label>
-            <input type="text" id="cust-address" placeholder="Delivery Address" />
+            <input type="text" id="cust-address" name="hs-field-2" autocomplete="one-time-code" placeholder="Delivery Address" />
           </div>
 
           <div>
@@ -775,11 +775,11 @@
     <div class="modal-box">
       <h3 style="margin-bottom:12px;">Edit Customer</h3>
       <label class="field-label">Customer Name</label>
-      <input type="text" id="e-name" />
+      <input type="text" id="e-name" name="hs-field-3" autocomplete="one-time-code" />
       <label class="field-label">Contact Number</label>
-      <input type="text" id="e-phone" />
+      <input type="text" id="e-phone" name="hs-field-4" autocomplete="one-time-code" />
       <label class="field-label">Address</label>
-      <input type="text" id="e-address" />
+      <input type="text" id="e-address" name="hs-field-5" autocomplete="one-time-code" />
       <label class="field-label">Location Link</label>
       <input type="text" id="e-link" placeholder="Paste Google Maps link" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
