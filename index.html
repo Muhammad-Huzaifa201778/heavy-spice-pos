@@ -647,29 +647,55 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-view" class="login-page">
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+      /* Login page is always light, like the design */
+      #login-view { --sidebar:#fff; --card:#fff; --border:#d9dde3; --text:#111a2e; --muted:#6b7280;
+        color-scheme: light; background:#fff; color:var(--text); position:relative; overflow:hidden;
+        display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+        padding:32px 24px 32px 10vw; }
+      #login-view * { font-family:Poppins, system-ui, sans-serif; }
+      #login-view .login-side { width:100%; max-width:330px; position:relative; z-index:1; }
+      #login-view .login-logo { align-items:flex-start; margin-bottom:52px; }
+      #login-view .brand-heavy, #login-view .brand-spice { font-size:42px; font-weight:800; letter-spacing:0; line-height:1.15; margin:0; }
+      #login-view .brand-chilli { width:22px; height:46px; margin:0 3px; }
+      #login-view .login-tagline { font-size:16px; font-weight:500; color:var(--muted); margin-top:8px; }
+      #login-view .login-card { border:none; border-radius:12px; padding:36px 24px 24px; box-shadow:0 10px 36px rgba(17,26,46,.13); }
+      #login-view h2 { font-size:30px; margin-bottom:22px; }
+      #login-view .login-field { margin-bottom:14px; }
+      #login-view .login-field input { font-size:14px; padding-top:13px; padding-bottom:13px; }
+      #login-view .keep-row { width:100%; justify-content:space-between; font-size:12px; margin:4px 0 26px; }
+      #login-view .keep-row input { background:#c4c9d1; }
+      #login-view .keep-row input:checked { background:#66d08f; }
+      #login-view .login-btn { font-size:19px; font-weight:600; padding:12px; }
+      #login-view .login-btn:focus-visible, #login-view .keep-row input:focus-visible { outline:3px solid #111a2e; outline-offset:2px; }
+      #login-view .login-art { position:absolute; right:0; bottom:0; width:58%; height:82%; max-width:none; }
+      @media (max-width:860px) {
+        #login-view { align-items:center; padding:24px; }
+        #login-view .login-logo { margin-bottom:28px; }
+        #login-view .login-art { display:none; }
+      }
+    </style>
+
     <div class="login-side">
       <div class="login-logo">
         <span class="brand-heavy">HEAVY</span>
-        <span class="brand-spice">
-          SP
-          <svg class="brand-chilli" viewBox="0 0 24 48" aria-hidden="true">
-              <path d="M12 2 C11 6, 13 8, 12 11" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-              <path d="M8.5 11.5 C11 10, 14.5 10.5, 16.5 12.5 C14 13, 11.5 13, 8.5 11.5 Z" fill="#15803d"/>
-              <path d="M9.5 12 C15.5 12, 19.5 18.5, 17.5 28.5 C15.8 36.8, 11.5 42.5, 5.5 46 C8.5 40.5, 10.5 34.5, 10.2 27.5 C9.9 21.5, 7.2 16.5, 9.5 12 Z" fill="#dc2626"/>
-              <path d="M13.2 15.5 C15.4 19, 15.5 24.5, 13.8 30.5" stroke="#fca5a5" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.65"/>
-            </svg>
-          CE
-        </span>
+        <span class="brand-spice">SP<svg class="brand-chilli" viewBox="4 0 18 48" aria-label="I">
+            <path d="M12 2C11 6 13 8 12 11" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M8.5 11.5C11 10 14.5 10.5 16.5 12.5C14 13 11.5 13 8.5 11.5Z" fill="#15803d"/>
+            <path d="M9.5 12C15.5 12 19.5 18.5 17.5 28.5C15.8 36.8 11.5 42.5 5.5 46C8.5 40.5 10.5 34.5 10.2 27.5C9.9 21.5 7.2 16.5 9.5 12Z" fill="#dc2626"/>
+          </svg>CE</span>
         <span class="login-tagline">Point of Sale</span>
       </div>
       <div class="login-card">
         <h2>Login</h2>
         <label class="login-field">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <input type="email" id="login-email" placeholder="Email Address" autocomplete="username" />
         </label>
         <label class="login-field">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" onkeydown="if (event.key === 'Enter') login()" />
         </label>
         <label class="keep-row">Keep me logged in <input type="checkbox" id="keep-login" checked /></label>
@@ -678,26 +704,28 @@
       </div>
     </div>
 
-    <!-- Illustration: register, burger and drink on a counter -->
-    <svg class="login-art" viewBox="0 0 560 440" aria-hidden="true">
-      <circle cx="300" cy="220" r="200" fill="#f97316" opacity="0.14"/>
-      <rect x="40" y="340" width="480" height="22" rx="11" fill="#b45309"/>
-      <rect x="70" y="362" width="420" height="70" fill="#f97316" opacity="0.35"/>
-      <rect x="190" y="120" width="190" height="135" rx="14" fill="#374151"/>
-      <rect x="202" y="132" width="166" height="111" rx="6" fill="#fff"/>
-      <g fill="#6366f1"><rect x="214" y="146" width="44" height="36" rx="6"/><rect x="264" y="146" width="44" height="36" rx="6"/><rect x="214" y="190" width="44" height="36" rx="6"/><rect x="264" y="190" width="44" height="36" rx="6"/></g>
-      <rect x="318" y="146" width="40" height="80" rx="6" fill="#16a34a"/>
-      <rect x="270" y="255" width="30" height="55" fill="#4b5563"/>
-      <rect x="220" y="305" width="130" height="35" rx="8" fill="#6b7280"/>
-      <path d="M62 292c0-60 118-60 118 0z" fill="#f59e0b"/>
-      <g fill="#fff7ed"><circle cx="96" cy="262" r="3"/><circle cx="121" cy="255" r="3"/><circle cx="146" cy="265" r="3"/></g>
-      <rect x="58" y="294" width="126" height="11" rx="5" fill="#16a34a"/>
-      <rect x="62" y="306" width="118" height="17" rx="8" fill="#7c2d12"/>
-      <path d="M62 324h118v4a12 12 0 0 1-12 12H74a12 12 0 0 1-12-12z" fill="#f59e0b"/>
-      <path d="M430 215l18-55 22 6-18 52z" fill="#facc15"/>
-      <rect x="388" y="212" width="94" height="18" rx="7" fill="#9ca3af"/>
-      <path d="M396 230h78l-11 110h-56z" fill="#dc2626"/>
-      <path d="M401 270h68l-4 34h-60z" fill="#fff" opacity="0.85"/>
+    <!-- Illustration: cashier at the counter -->
+    <svg class="login-art" viewBox="505 290 547 470" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs><linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0757f5"/><stop offset="1" stop-color="#6262ff"/></linearGradient></defs>
+      <path d="M1052 330C960 315 850 345 790 430C740 505 690 520 610 490C540 470 500 540 505 640C510 710 540 760 575 760H1052Z" fill="#c9e8ff"/>
+      <path d="M760 500C780 410 870 340 960 328C1000 324 1035 332 1052 340V640H760Z" fill="#a9d8ff"/>
+      <!-- cashier -->
+      <path d="M819 636L838 470Q845 440 885 430H970Q1000 440 1000 485L975 636Z" fill="url(#vest)"/>
+      <path d="M893 385H935V440L912 458L893 432Z" fill="#f5ad85"/>
+      <path d="M868 345H942V385C940 410 925 428 908 428C886 425 872 400 868 370Z" fill="#ffc7a3"/>
+      <path d="M884 428L911 458L948 418L950 438L925 472L911 458L898 470L882 440Z" fill="#eef1f6"/>
+      <path d="M850 325C850 300 875 292 892 308C920 315 950 305 955 345C956 362 953 375 948 385L940 362L932 352C900 362 855 362 850 325Z" fill="#171717"/>
+      <path d="M998 470C1005 540 985 600 950 605C925 605 900 575 890 545L925 525L950 550L955 470Z" fill="#4a73fb"/>
+      <path d="M830 520C850 515 875 515 890 525C915 535 912 555 895 553C875 550 860 540 866 528L832 525Z" fill="#ffc7a3"/>
+      <!-- register -->
+      <path d="M685 575H755V612H685Z" fill="#3d3f42"/><path d="M727 575H755V612H727Z" fill="#8d9094"/>
+      <rect x="635" y="611" width="138" height="26" rx="6" fill="#9da0a4"/><rect x="773" y="611" width="49" height="26" rx="3" fill="#333538"/>
+      <path d="M778 490H800L832 573H760Z" fill="#54575b"/><path d="M795 505L820 565H775Z" fill="#2f3133"/>
+      <path d="M672 488H795L772 574H648Z" fill="#595c60"/>
+      <path d="M680 496H778Q784 496 782 503L766 560Q764 566 758 566H662Q655 566 657 559L672 503Q674 496 680 496Z" fill="#fff"/>
+      <!-- counter -->
+      <rect x="575" y="650" width="477" height="110" fill="#ffcba8"/>
+      <rect x="566" y="635" width="500" height="20" rx="9" fill="#c9764c"/>
     </svg>
   </div>
 
