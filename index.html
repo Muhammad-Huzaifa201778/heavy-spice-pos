@@ -550,6 +550,11 @@
     .cart-pane > * { flex-shrink: 0; }
     .bill-summary { position: sticky; bottom: 0; background: var(--sidebar); padding-bottom: 10px; }
     .cart-pane { padding-bottom: 10px; }
+    /* Desktop: only the products section scrolls, not the whole page */
+    @media screen and (min-width: 961px) {
+      #tab-pos { height: 100vh; height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+      #tab-pos .products-pane { min-height: 0; overflow-y: auto; }
+    }
     /* Touch screens keep "hover" after a tap, so no tooltips there */
     @media (hover: none) { [data-tip]::after, [data-tip]::before { display: none !important; } }
 
