@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heavy Spice POS</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --sidebar: #16181d;
+      --card: #1d2026;
+      --border: #2c313a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;   /* Add to Cart indigo */
+      --brand: #f97316;    /* Heavy Spice orange */
+      --green: #16a34a;    /* Complete Sale green */
+      --danger: #ef4444;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-page { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 24px; padding: 24px 6vw; }
+    .login-side { width: 100%; max-width: 360px; justify-self: center; }
+    .login-logo { display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
+    .login-logo .brand-heavy { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
+    .login-logo .brand-spice { font-size: 40px; letter-spacing: 6px; }
+    .login-logo .brand-chilli { width: 24px; height: 44px; }
+    .login-tagline { font-size: 15px; font-weight: 600; margin-top: 6px; }
+    .login-card { background: var(--sidebar); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14); }
+    .login-card h2 { font-size: 26px; margin-bottom: 18px; line-height: 1; }
+    .login-field { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--card); margin-bottom: 12px; color: var(--muted); }
+    .login-field:focus-within { border-color: #2f7bff; }
+    .login-field svg { margin: 0 12px; flex-shrink: 0; }
+    .login-field input { border: none; margin: 0; background: transparent; padding: 12px 12px 12px 0; }
+    .keep-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 2px 0 18px; cursor: pointer; width: fit-content; }
+    .keep-row input { appearance: none; width: 34px; height: 20px; margin: 0; padding: 0; border: none; border-radius: 999px; background: #9ca3af; position: relative; cursor: pointer; }
+    .keep-row input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: 0.2s; }
+    .keep-row input:checked { background: #22c55e; }
+    .keep-row input:checked::after { left: 17px; }
+    .login-btn { width: 100%; border: none; border-radius: 8px; padding: 13px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, #4c8dff, #1a6bff); box-shadow: 0 6px 16px rgba(26, 107, 255, 0.3); }
+    #login-err { color: var(--danger); font-size: 13px; margin-top: 10px; }
+    #login-err:empty { display: none; }
+    .login-art { width: 100%; max-width: 560px; justify-self: center; }
+    @media (max-width: 860px) {
+      .login-page { grid-template-columns: minmax(0, 1fr); align-content: center; }
+      .login-art { display: none; }
+      .login-side { text-align: left; }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 4px 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--green); }
+    .btn-secondary { background: #2c313a; }
+
+    /* Collapsible Sidebar Shell */
+    .pos-shell {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 68px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 10px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+      transition: width 0.2s;
+    }
+    .sidebar.open {
+      width: 230px;
+      box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+      overflow-y: auto;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar:not(.open) .sidebar-top {
+      justify-content: center;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      user-select: none;
+    }
+    .brand-heavy {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #facc15;
+      text-align: center;
+    }
+    .brand-spice {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .brand-chilli {
+      width: 9px;
+      height: 16px;
+      margin: 0 1px;
+      flex-shrink: 0;
+      transform: translateY(-0.5px) rotate(-6deg);
+    }
+
+    .side-btn {
+      width: 48px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brand-btn { width: auto; min-width: 48px; padding: 0 2px; }
+    .side-btn:hover { background: rgba(127, 127, 127, 0.15); }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 10px 6px;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #d1d5db;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .nav-btn svg { flex-shrink: 0; }
+    .nav-btn:hover { background: #232730; color: #fff; }
+    .nav-btn.active { background: #2a2f3a; color: #fff; font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .logout-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #f87171;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }
+
+    .sidebar:not(.open) .nav-label,
+    .sidebar:not(.open) .txt,
+    .sidebar:not(.open) .theme-row,
+    .sidebar.open .theme-icon { display: none; }
+    .sidebar:not(.open) .nav-btn { justify-content: center; padding: 12px 0; margin-bottom: 8px; }
+    .sidebar:not(.open) .logout-btn { border: none; padding: 12px 0; }
+    .theme-icon { margin-bottom: 8px; }
+
+    /* Theme Icon Switch: Dark = Moon, Light = Sun */
+    .theme-icon .icon-sun { display: none; }
+    .theme-icon .icon-moon { display: block; }
+    :root.light .theme-icon .icon-sun { display: block; }
+    :root.light .theme-icon .icon-moon { display: none; }
+
+    /* Full-width logo box when the sidebar is open */
+    .sidebar.open .brand-btn { width: 100%; height: 56px; background: #232730; }
+    .sidebar.open .brand-heavy { font-size: 19px; letter-spacing: 3px; }
+    .sidebar.open .brand-spice { font-size: 18px; letter-spacing: 3px; }
+    .sidebar.open .brand-chilli { width: 12px; height: 22px; }
+    .light .sidebar.open .brand-btn { background: #eceef2; }
+
+    /* Hover Tooltip on collapsed vectors */
+    [data-tip] { position: relative; }
+    .sidebar:not(.open) [data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 7px 11px;
+      border-radius: 6px;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      z-index: 50;
+    }
+    .sidebar:not(.open) [data-tip]:hover::before {
+      content: '';
+      position: absolute;
+      left: calc(100% + 2px);
+      top: 50%;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-right-color: #111;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    /* POS View: Products + Right Checkout */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 340px;
+      min-height: 100vh;
+    }
+    .products-pane { padding: 20px 24px; }
+    /* Hide the pending column when there are no pending orders */
+    .pos-layout.no-pending { grid-template-columns: minmax(0, 1fr) 340px; }
+    .no-pending .pending-pane { display: none; }
+    .pending-pane { background: var(--sidebar); border-right: 1px solid var(--border); padding: 20px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .pending-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+    .pending-card:hover { border-color: var(--accent); }
+    .pending-card small { display: block; color: var(--muted); font-size: 11px; }
+    .pending-time { color: var(--brand); font-size: 12px; font-weight: 700; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    /* Category Filter Tabs */
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .cat-btn {
+      background: var(--card);
+      color: #d1d5db;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cat-btn:hover { border-color: var(--accent); color: #fff; }
+    .cat-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.15s;
+    }
+    .menu-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .item-img {
+      width: 100%;
+      height: 110px;
+      background: #272b35;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    img.item-img { object-fit: cover; display: block; }
+    .item-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .item-cat { font-size: 11px; color: var(--muted); }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--brand); margin-bottom: 2px; }
+    .add-cart-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .add-cart-btn:hover { opacity: 0.92; }
+
+    /* Right Checkout Panel */
+    .cart-pane {
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .field-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
+    .cart-list {
+      flex: 1 0 140px;
+      height: 140px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 0;
+      margin: 4px 0;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #232730;
+      font-size: 13px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      background: #2c313a;
+      color: #fff;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    #discount { appearance: textfield; -moz-appearance: textfield; }
+    #discount::-webkit-outer-spin-button,
+    #discount::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .order-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .order-btns .disc-btn { padding: 9px 4px; }
+    .suggest-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: -6px 0 12px;
+      overflow: hidden;
+    }
+    .suggest-item { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; font-size: 13px; cursor: pointer; }
+    .suggest-item:hover { background: #2a2f3a; }
+    .suggest-item small { color: var(--muted); }
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 30; }
+    .modal-box { width: 100%; max-width: 400px; background: var(--sidebar); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .cart-empty { margin: auto; color: var(--muted); font-size: 13px; }
+    .discount-head { display: flex; justify-content: space-between; align-items: center; }
+    .disc-btns { display: flex; gap: 4px; }
+    .loc-btn { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; flex-shrink: 0; }
+    .disc-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .disc-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .bill-summary {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .sum-row { display: flex; justify-content: space-between; color: #d1d5db; }
+    .sum-row.discount { color: #f87171; }
+    .sum-row.final {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+    }
+    .complete-sale-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .complete-sale-btn:hover { opacity: 0.92; }
+
+    /* Other Tabs */
+    .panel-wrap { padding: 24px; }
+    .panel {
+      background: var(--sidebar);
+      padding: 20px 20px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    #tab-orders th:last-child, #tab-customers th:last-child, #tab-menu th:last-child,
+    #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { width: 1%; white-space: nowrap; }
+    #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { text-align: right; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Theme */
+    .theme-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
+    .theme-label { color: var(--muted); opacity: 0.5; transition: 0.3s; }
+    .theme-label.dark-label, .light .theme-label.light-label { color: var(--text); opacity: 1; }
+    .light .theme-label.dark-label { color: var(--muted); opacity: 0.5; }
+    .theme-switch {
+      position: relative; width: 62px; height: 34px; border: none; border-radius: 999px; cursor: pointer; flex-shrink: 0;
+      background: linear-gradient(#2b3358, #3b4574); transition: background 0.3s;
+    }
+    .theme-knob {
+      position: absolute; top: 5px; left: 5px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+      transform: translateX(28px); transition: transform 0.3s;
+    }
+    .theme-dot { position: absolute; border-radius: 50%; background: #fff; transition: left 0.3s; }
+    .dot-big { width: 6px; height: 6px; top: 7px; left: 15px; }
+    .dot-small { width: 3px; height: 3px; top: 20px; left: 23px; }
+    .light .theme-switch { background: linear-gradient(#6f9dff, #8bb3ff); }
+    .light .theme-knob { transform: translateX(0); }
+    .light .dot-big { left: 46px; }
+    .light .dot-small { left: 39px; }
+    :root.light {
+      color-scheme: light;
+      --bg: #f3f4f6; --sidebar: #ffffff; --card: #ffffff; --border: #dfe3e8; --text: #111827; --muted: #6b7280;
+    }
+    .light .item-title, .light .sum-row.final, .light .login-box h2 { color: var(--text) !important; }
+    .light .nav-btn, .light .cat-btn:not(.active), .light .sum-row:not(.discount):not(.final) { color: #374151; }
+    .light .nav-btn:hover, .light .nav-btn.active, .light .suggest-item:hover { background: #eceef2; color: var(--text); }
+    .light .item-img { background: #eceef2; }
+    .light .qty-btn, .light .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .light .cart-item { border-bottom-color: var(--border); }
+    .light .sum-row.discount { color: #dc2626; }
+
+    /* Responsive Mobile */
+    @media (max-width: 960px) {
+      .pos-layout, .pos-layout.no-pending { grid-template-columns: 1fr; }
+      .pending-pane { position: relative; height: auto; max-height: 260px; border-right: none; border-bottom: 1px solid var(--border); }
+      .cart-pane { position: relative; height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    .view-bill, .close-bill { display: none; }
+    .cart-pane > * { flex-shrink: 0; }
+    .bill-summary { position: sticky; bottom: 0; background: var(--sidebar); padding-bottom: 10px; }
+    .cart-pane { padding-bottom: 10px; }
+    /* Desktop: only the products section scrolls, not the whole page */
+    @media screen and (min-width: 961px) {
+      #tab-pos { height: 100vh; height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+      #tab-pos .products-pane { min-height: 0; overflow-y: auto; }
+    }
+    /* Touch screens keep "hover" after a tap, so no tooltips there */
+    .arrange-btn { margin-left: auto; }
+    #admin-menu-tbody.arranging tr[data-id] { cursor: grab; }
+    #admin-menu-tbody.arranging tr[data-id] td:first-child::before { content: '\2261'; margin-right: 10px; color: var(--accent); font-weight: 700; }
+    .cat-bar.arranging .cat-btn[draggable="true"] { cursor: grab; border-style: dashed; border-color: var(--accent); }
+    .cat-bar.arranging .arrange-btn { background: var(--green); }
+    @media (hover: none) { [data-tip]::after, [data-tip]::before { display: none !important; } }
+
+    /* Phones: bottom navigation, two products per row, tables as cards */
+    @media screen and (max-width: 700px) {
+      input, select { font-size: 16px; }
+      .pos-shell { grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 62px; }
+      .main-area { min-height: 0; height: 100%; overflow-y: auto; }
+      .sidebar, .sidebar.open {
+        position: fixed; top: auto; bottom: 0; left: 0; width: 100%; height: 62px; padding: 6px;
+        flex-direction: row; align-items: center; justify-content: space-around;
+        border-right: none; border-top: 1px solid var(--border); overflow: visible; box-shadow: none;
+      }
+      .sidebar .sidebar-top, .sidebar .nav-label { display: none; }
+      .sidebar .nav-btn, .sidebar:not(.open) .nav-btn { width: 48px; margin: 0; padding: 12px 0; justify-content: center; }
+      .sidebar .sidebar-footer { flex-direction: row; margin: 0; padding: 0; border: none; gap: 4px; }
+      .sidebar .theme-icon { margin: 0; }
+      .sidebar:not(.open) .logout-btn { width: 48px; }
+      .panel-wrap { padding: 12px; }
+      .pos-layout, .pos-layout.no-pending { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+      /* Pending orders: one swipeable strip on top */
+      .pending-pane { position: static; height: auto; max-height: none; flex-shrink: 0; padding: 6px 8px; overflow: visible; }
+      .pending-pane h3 { display: none; }
+      #pending-list { display: flex; gap: 6px; overflow-x: auto; }
+      .pending-card { flex: 0 0 auto; min-width: 140px; margin: 0; padding: 5px 8px; }
+      .pending-card small { display: none; }
+
+      /* Products: 4 per row, 3 while orders are pending */
+      .products-pane { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+      .page-title { display: none; }
+      .search-input { padding: 9px 12px; margin-bottom: 8px; }
+      .cat-bar { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 8px; }
+      /* No visible scrollbar line; swiping still works */
+      .cat-bar, #pending-list { scrollbar-width: none; }
+      .cat-bar::-webkit-scrollbar, #pending-list::-webkit-scrollbar { display: none; }
+      .cat-btn { flex-shrink: 0; }
+      .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .pos-layout:not(.no-pending) .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menu-card { padding: 5px; gap: 3px; border-radius: 8px; }
+      .item-img { height: 54px; font-size: 9px; }
+      .item-title { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+      .item-cat { display: none; }
+      .item-price { font-size: 11px; margin: 0; }
+      .add-cart-btn { padding: 7px 0; font-size: 10px; }
+
+      /* Bill: opens as its own screen */
+      .view-bill {
+        display: block; flex-shrink: 0; margin: 6px 8px; background: var(--green); color: #fff;
+        border: none; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 14px;
+      }
+      .cart-pane { display: none; }
+      body.bill-open .cart-pane {
+        display: flex; position: fixed; inset: 0 0 62px 0; height: auto; z-index: 16;
+        padding: 10px 12px 0; gap: 6px; border: none; overflow-y: auto;
+      }
+      .cart-pane input, .cart-pane select { padding: 7px 10px; margin: 2px 0 0; }
+      .cart-pane .suggest-list { margin: 2px 0 0; flex-shrink: 0; }
+      .cart-list { flex: 1 0 70px; height: 70px; }
+      .bill-summary { gap: 2px; padding-top: 6px; }
+      .complete-sale-btn { margin-top: 4px; }
+      .close-bill { display: block; }
+      .panel { padding: 14px 12px 0; }
+      .panel input[type="text"], .panel input[type="number"] { width: 100% !important; flex: 1 1 100% !important; }
+      .panel thead { display: none; }
+      .panel table, .panel tbody, .panel tr { display: block; width: 100%; }
+      .panel tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .panel tbody tr:last-child { border-bottom: none; }
+      .panel td, .panel td:last-child { display: block; border: none; padding: 2px 0; }
+      #tab-orders td:last-child, #tab-customers td:last-child, #tab-menu td:last-child { width: 100%; text-align: left; white-space: normal; padding-top: 8px; }
+      #tab-orders td:last-child .btn, #tab-customers td:last-child .btn, #tab-menu td:last-child .btn { margin: 0 2px 4px 0; padding: 9px 12px; }
+    }
+
+    /* Edit order */
+    .edit-btn { width: 36px; height: 36px; flex-shrink: 0; border: none; border-radius: 50%; background: #1f2026; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform 0.2s; }
+    :root:not(.light) .edit-btn { background: #3a3f4b; }
+    .edit-btn:hover { transform: scale(1.1); }
+    .edit-btn:hover svg { animation: scribble 0.6s ease-in-out; }
+    @keyframes scribble { 25% { transform: rotate(-18deg) translateX(-2px); } 60% { transform: rotate(10deg) translateX(2px); } }
+    @media (prefers-reduced-motion: reduce) { .edit-btn:hover svg { animation: none; } }
+    .pending-actions { display: flex; align-items: center; gap: 6px; }
+    .od-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .od-head h3 { font-size: 20px; }
+    .od-head small { color: var(--muted); font-size: 12px; }
+    .od-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+    .od-box .detail-row > span:first-child { color: var(--muted); }
+    .od-box.od-items .detail-row > span:first-child { color: var(--text); }
+    .od-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding: 6px 2px 0; }
+    .od-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+    .od-actions .btn { padding: 11px 4px; }
+
+    /* Thermal Receipt Print Styles (58mm / 80mm) */
+    #print-area { display: none; }
+    @media print {
+      @page { margin: 0; }
+      body { background: #fff; min-height: 0; }
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block;
+        width: 58mm;
+        color: #000;
+        background: #fff;
+        font-family: monospace;
+        font-size: 12px;
+        padding: 3mm;
+      }
+      .r-center { text-align: center; }
+      .r-title { font-size: 16px; }
+      .r-chilli { width: 0.45em; height: 1.1em; vertical-align: -0.2em; margin: 0 1px; }
+      .r-line { border-top: 1px dashed #000; margin: 6px 0; }
+      .r-row { display: flex; justify-content: space-between; }
+    }
+    /* Add-item picture picker */
+    .pic-icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    #i-pic-btn.pic-wide { width: 100%; height: 39px; border-radius: 8px; }
+    .pic-wrap { position: relative; display: flex; align-items: center; }
+    .pic-box { position: absolute; top: calc(100% + 8px); right: 0; z-index: 15; width: 156px; padding: 14px; display: flex; flex-direction: column; gap: 14px; background: #f6f5f3; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+    .pic-box.inline { position: static; width: 100%; flex-direction: row; box-shadow: none; margin: 8px 0 12px; }
+    .pic-box.inline > * { width: 128px; }
+    .pic-thumb { position: relative; }
+    .pic-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+    .pic-thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 16px; cursor: pointer; }
+    .pic-add { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 6px; background: #fff; color: #111; font-size: 12px; cursor: pointer; }
+
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-view" class="login-page">
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+      /* Login page follows the device theme (light styles here, dark below) */
+      #login-view { --sidebar:#fff; --card:#fff; --border:#d9dde3; --text:#111a2e; --muted:#6b7280;
+        color-scheme: light; background:#fff; color:var(--text); position:relative; overflow:hidden;
+        display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+        padding:32px 24px 32px 10vw; }
+      #login-view * { font-family:Poppins, system-ui, sans-serif; }
+      #login-view .login-side { width:100%; max-width:330px; position:relative; z-index:1; }
+      #login-view .login-logo { align-items:flex-start; margin-bottom:52px; }
+      #login-view .brand-heavy, #login-view .brand-spice { font-size:42px; font-weight:800; letter-spacing:0; line-height:1.15; margin:0; }
+      #login-view .brand-chilli { width:22px; height:46px; margin:0 3px; }
+      #login-view .login-tagline { font-size:16px; font-weight:500; color:var(--muted); margin-top:8px; }
+      #login-view .login-card { border:none; border-radius:12px; padding:36px 24px 24px; box-shadow:0 10px 36px rgba(17,26,46,.13); }
+      #login-view h2 { font-size:30px; margin-bottom:22px; }
+      #login-view .login-field { margin-bottom:14px; }
+      #login-view .login-field input { font-size:14px; padding-top:13px; padding-bottom:13px; }
+      #login-view .keep-row { width:100%; justify-content:space-between; font-size:12px; margin:4px 0 26px; }
+      #login-view .keep-row input { background:#c4c9d1; }
+      #login-view .keep-row input:checked { background:#66d08f; }
+      #login-view .login-btn { font-size:19px; font-weight:600; padding:12px; }
+      #login-view .login-btn:focus-visible, #login-view .keep-row input:focus-visible { outline:3px solid #111a2e; outline-offset:2px; }
+      #login-view .login-art { position:absolute; right:0; bottom:0; width:58%; height:82%; max-width:none; }
+      /* Phone: same design as desktop, form on top and illustration below */
+      @media (max-width:860px) {
+        #login-view { justify-content:flex-start; align-items:center; padding:28px 24px 0; }
+        #login-view .login-side { flex-shrink:0; }
+        #login-view .login-logo { margin-bottom:24px; }
+        #login-view .brand-heavy, #login-view .brand-spice { font-size:36px; }
+        #login-view .brand-chilli { width:19px; height:39px; }
+        #login-view .login-card { padding:24px 20px 20px; }
+        #login-view .keep-row { margin-bottom:18px; }
+        #login-view .login-art { display:block; position:static; flex:1 0 180px; width:calc(100% + 48px); height:180px; margin-top:12px; }
+      }
+      @media (prefers-color-scheme: dark) {
+        #login-view { --sidebar:#16181d; --card:#1d2026; --border:#2c313a; --text:#f3f4f6; --muted:#9ca3af; color-scheme:dark; background:#0f1115; }
+        #login-view .login-card { box-shadow:0 10px 36px rgba(0,0,0,.45); }
+        #login-view .keep-row input { background:#4b5260; }
+        #login-view .keep-row input:checked { background:#66d08f; }
+        #login-view .login-btn:focus-visible, #login-view .keep-row input:focus-visible { outline-color:#f3f4f6; }
+      }
+    </style>
+
+    <div class="login-side">
+      <div class="login-logo">
+        <span class="brand-heavy">HEAVY</span>
+        <span class="brand-spice">SP<svg class="brand-chilli" viewBox="4 0 18 48" aria-label="I">
+            <path d="M12 2C11 6 13 8 12 11" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M8.5 11.5C11 10 14.5 10.5 16.5 12.5C14 13 11.5 13 8.5 11.5Z" fill="#15803d"/>
+            <path d="M9.5 12C15.5 12 19.5 18.5 17.5 28.5C15.8 36.8 11.5 42.5 5.5 46C8.5 40.5 10.5 34.5 10.2 27.5C9.9 21.5 7.2 16.5 9.5 12Z" fill="#dc2626"/>
+          </svg>CE</span>
+        <span class="login-tagline">Point of Sale</span>
+      </div>
+      <div class="login-card">
+        <h2>Login</h2>
+        <label class="login-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <input type="email" id="login-email" placeholder="Email Address" autocomplete="username" />
+        </label>
+        <label class="login-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" onkeydown="if (event.key === 'Enter') login()" />
+        </label>
+        <label class="keep-row">Keep me logged in <input type="checkbox" id="keep-login" checked /></label>
+        <button type="button" class="login-btn" onclick="login()">Log in</button>
+        <p id="login-err"></p>
+      </div>
+    </div>
+
+    <!-- Illustration: cashier at the counter -->
+    <svg class="login-art" viewBox="505 290 547 470" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs><linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0757f5"/><stop offset="1" stop-color="#6262ff"/></linearGradient></defs>
+      <path d="M1052 330C960 315 850 345 790 430C740 505 690 520 610 490C540 470 500 540 505 640C510 710 540 760 575 760H1052Z" fill="#c9e8ff"/>
+      <path d="M760 500C780 410 870 340 960 328C1000 324 1035 332 1052 340V640H760Z" fill="#a9d8ff"/>
+      <!-- cashier -->
+      <path d="M819 636L838 470Q845 440 885 430H970Q1000 440 1000 485L975 636Z" fill="url(#vest)"/>
+      <path d="M893 385H935V440L912 458L893 432Z" fill="#f5ad85"/>
+      <path d="M868 345H942V385C940 410 925 428 908 428C886 425 872 400 868 370Z" fill="#ffc7a3"/>
+      <path d="M884 428L911 458L948 418L950 438L925 472L911 458L898 470L882 440Z" fill="#eef1f6"/>
+      <path d="M850 325C850 300 875 292 892 308C920 315 950 305 955 345C956 362 953 375 948 385L940 362L932 352C900 362 855 362 850 325Z" fill="#171717"/>
+      <path d="M998 470C1005 540 985 600 950 605C925 605 900 575 890 545L925 525L950 550L955 470Z" fill="#4a73fb"/>
+      <path d="M830 520C850 515 875 515 890 525C915 535 912 555 895 553C875 550 860 540 866 528L832 525Z" fill="#ffc7a3"/>
+      <!-- register -->
+      <path d="M685 575H755V612H685Z" fill="#3d3f42"/><path d="M727 575H755V612H727Z" fill="#8d9094"/>
+      <rect x="635" y="611" width="138" height="26" rx="6" fill="#9da0a4"/><rect x="773" y="611" width="49" height="26" rx="3" fill="#333538"/>
+      <path d="M778 490H800L832 573H760Z" fill="#54575b"/><path d="M795 505L820 565H775Z" fill="#2f3133"/>
+      <path d="M672 488H795L772 574H648Z" fill="#595c60"/>
+      <path d="M680 496H778Q784 496 782 503L766 560Q764 566 758 566H662Q655 566 657 559L672 503Q674 496 680 496Z" fill="#fff"/>
+      <!-- counter -->
+      <rect x="575" y="650" width="477" height="110" fill="#ffcba8"/>
+      <rect x="566" y="635" width="500" height="20" rx="9" fill="#c9764c"/>
+    </svg>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-view" class="pos-shell hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <button type="button" class="side-btn brand-btn" data-tip="Menu" aria-label="Open sidebar" onclick="toggleSidebar()">
+        <span class="brand-stack">
+          <span class="brand-heavy">HEAVY</span>
+          <span class="brand-spice">
+            SP
+            <svg class="brand-chilli" viewBox="0 0 24 48" aria-hidden="true">
+              <path d="M12 2 C11 6, 13 8, 12 11" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <path d="M8.5 11.5 C11 10, 14.5 10.5, 16.5 12.5 C14 13, 11.5 13, 8.5 11.5 Z" fill="#15803d"/>
+              <path d="M9.5 12 C15.5 12, 19.5 18.5, 17.5 28.5 C15.8 36.8, 11.5 42.5, 5.5 46 C8.5 40.5, 10.5 34.5, 10.2 27.5 C9.9 21.5, 7.2 16.5, 9.5 12 Z" fill="#dc2626"/>
+              <path d="M13.2 15.5 C15.4 19, 15.5 24.5, 13.8 30.5" stroke="#fca5a5" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.65"/>
+            </svg>
+            CE
+          </span>
+        </span>
+        </button>
+      </div>
+
+      <div class="nav-label">Platform</div>
+      <button id="nav-pos" data-tip="POS" aria-label="POS" class="nav-btn active" onclick="showTab('pos')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="txt">POS</span>
+      </button>
+
+      <div class="nav-label">Sales</div>
+      <button id="nav-orders" data-tip="Sales" aria-label="Sales" class="nav-btn" onclick="showTab('orders')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V14h5v7M9.5 21V4h5v17M16 21V10h5v11M2 21h20"/></svg>
+        <span class="txt">Sales</span>
+      </button>
+
+      <div class="nav-label">Management</div>
+      <button id="nav-customers" data-tip="Manage Customers" aria-label="Manage Customers" class="nav-btn" onclick="showTab('customers')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
+        <span class="txt">Manage Customers</span>
+      </button>
+      <button id="nav-menu" data-tip="Menu" aria-label="Menu" class="nav-btn" onclick="showTab('menu')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="2"/><path d="M3 17a9 9 0 0 1 18 0Z"/><rect x="1" y="18.5" width="22" height="2.5" rx="1.25"/></svg>
+        <span class="txt">Menu</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <button type="button" class="side-btn theme-icon" data-tip="Theme" aria-label="Change theme" onclick="toggleTheme()">
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <div class="theme-row">
+          <span class="theme-label light-label">Light</span>
+          <button type="button" id="theme-btn" class="theme-switch" role="switch" aria-label="Dark theme" onclick="toggleTheme()">
+            <span class="theme-knob"></span>
+            <span class="theme-dot dot-big"></span>
+            <span class="theme-dot dot-small"></span>
+          </button>
+          <span class="theme-label dark-label">Dark</span>
+        </div>
+        <button class="logout-btn" data-tip="Logout" aria-label="Logout" onclick="logout()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span class="txt">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- TAB 1: BILLING / POS -->
+      <div id="tab-pos" class="pos-layout no-pending">
+        <aside class="pending-pane">
+          <h3 style="font-size:15px; margin-bottom:10px;">Pending Orders <span id="pending-count"></span></h3>
+          <div id="pending-list"></div>
+        </aside>
+
+        <section class="products-pane">
+          <div class="page-title">Products</div>
+          <input type="text" id="search-menu" class="search-input" placeholder="Search products by name or category..." oninput="renderMenu()" />
+          <div id="category-tabs" class="cat-bar"></div>
+          <div id="pos-menu" class="menu-grid"></div>
+        </section>
+
+        <button type="button" id="view-bill" class="view-bill" onclick="document.body.classList.add('bill-open')">View Bill</button>
+
+        <aside class="cart-pane">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 id="bill-title" style="font-size:17px;">Current Bill</h3>
+            <button type="button" class="btn btn-sm btn-secondary close-bill" onclick="document.body.classList.remove('bill-open')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px; margin-right:6px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to items</button>
+          </div>
+
+          <div class="order-btns">
+            <button type="button" class="disc-btn order-btn active" data-type="Takeaway" onclick="setOrderType('Takeaway')">Takeaway</button>
+            <button type="button" class="disc-btn order-btn" data-type="Dine-in" onclick="setOrderType('Dine-in')">Dine-in</button>
+            <button type="button" class="disc-btn order-btn" data-type="Delivery" onclick="setOrderType('Delivery')">Delivery</button>
+          </div>
+
+          <div>
+            <label class="field-label">Customer Name</label>
+            <input type="text" id="cust-name" name="hs-field-0" autocomplete="one-time-code" onfocus="this.select()" placeholder="Walk-in Customer (Optional)" oninput="showNameSuggestions()" onblur="setTimeout(hideNameSuggestions, 150)" />
+            <div id="name-suggest-list" class="suggest-list hidden"></div>
+          </div>
+
+          <div id="phone-box" class="hidden">
+            <label class="field-label">Contact Number</label>
+            <input type="text" id="cust-phone" name="hs-field-1" autocomplete="one-time-code" placeholder="03XXXXXXXXX" oninput="fillCustomer(); showSuggestions()" onblur="setTimeout(() => document.getElementById('suggest-list').classList.add('hidden'), 150)" />
+            <div id="suggest-list" class="suggest-list hidden"></div>
+          </div>
+
+          <div id="address-box" class="hidden">
+            <div class="discount-head">
+              <label class="field-label">Address</label>
+              <button type="button" class="disc-btn active loc-btn" title="Location link" aria-label="Location link" onclick="toggleLink()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 2 .7 3.200 1.800 4.700L12 21l5.200-7.300C18.300 12.200 19 11 19 9a7 7 0 0 0-7-7Zm0 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5Z"/></svg>
+              </button>
+            </div>
+            <input type="text" id="cust-address" name="hs-field-2" autocomplete="one-time-code" placeholder="Delivery Address" />
+            <input type="text" id="cust-link" class="hidden" name="hs-field-6" autocomplete="one-time-code" placeholder="Paste Google Maps link" />
+          </div>
+
+          <div>
+            <label class="field-label">Payment Method</label>
+            <select id="pay-method">
+              <option>Cash</option>
+              <option>Online</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="discount-head">
+              <label class="field-label" id="discount-label">Discount Amount (PKR)</label>
+              <div class="disc-btns">
+                <button type="button" class="disc-btn active" id="disc-pkr" onclick="setDiscountType('pkr')">PKR</button>
+                <button type="button" class="disc-btn" id="disc-percent" onclick="setDiscountType('percent')">%</button>
+              </div>
+            </div>
+            <input type="number" id="discount" value="0" min="0" oninput="saveDiscount(); renderCart()" />
+          </div>
+
+          <div id="cart-items" class="cart-list"></div>
+
+          <div class="bill-summary">
+            <div class="sum-row"><span>Subtotal:</span><span id="cart-subtotal">Rs. 0</span></div>
+            <div class="sum-row discount"><span>Discount:</span><span id="cart-discount">- Rs. 0</span></div>
+            <div class="sum-row final"><span>Final Total:</span><span id="cart-total">Rs. 0</span></div>
+            <button class="complete-sale-btn" onclick="completeOrder()">Complete Sale</button>
+            <button type="button" id="cancel-edit" class="btn btn-secondary hidden" onclick="endEdit()">Cancel Edit</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- TAB 2: ORDERS & RECEIPTS -->
+      <div id="tab-orders" class="panel-wrap hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3 style="margin:0;">Previous Orders & Receipts</h3>
+            <input type="text" id="search-order" placeholder="Search Receipt # or Phone..." style="width:260px; margin:0;" oninput="loadOrders()" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Type/Pay</th><th>Total</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUSTOMERS -->
+      <div id="tab-customers" class="panel-wrap hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3>Customers Database</h3>
+            <input type="text" id="search-customer" placeholder="Search Name, Phone or Address..." style="width:280px; margin:0;" oninput="renderCustomers()" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN MENU -->
+      <div id="tab-menu" class="panel-wrap hidden">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <h3>Admin Menu Manager</h3>
+            <input type="text" id="search-admin" placeholder="Search Item or Category..." style="width:280px; margin:0;" oninput="renderAdminMenu()" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <input type="text" id="m-name" placeholder="Item Name" style="flex:2; margin:0;" />
+            <input type="text" id="m-cat" placeholder="Category" style="flex:1; margin:0;" />
+            <input type="number" id="m-price" placeholder="Price (PKR)" style="flex:1; margin:0;" />
+            <div class="pic-wrap">
+              <button type="button" class="btn pic-icon-btn" id="pic-btn" aria-expanded="false" onclick="togglePicBox()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M3 16l5-5 5 5M10.5 18.5L16 13l5 5"/></svg> Insert Picture</button>
+              <div id="pic-box" class="pic-box hidden">
+                <div id="pic-thumb" class="pic-thumb hidden">
+                  <img id="m-preview" alt="Selected picture" />
+                  <button type="button" aria-label="Remove picture" onclick="clearPic()">&times;</button>
+                </div>
+                <button type="button" class="pic-add" onclick="document.getElementById('m-file').click()">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  Add images
+                </button>
+                <input type="file" id="m-file" accept="image/*" class="hidden" onchange="previewPic()" />
+              </div>
+            </div>
+            <button class="btn" onclick="addMenuItem()">+ Add Item</button>
+          </div>
+          <div id="admin-category-tabs" class="cat-bar" style="margin-bottom:6px;"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+              <tbody id="admin-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="edit-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-bottom:12px;">Edit Customer</h3>
+      <label class="field-label">Customer Name</label>
+      <input type="text" id="e-name" name="hs-field-3" autocomplete="one-time-code" />
+      <label class="field-label">Contact Number</label>
+      <input type="text" id="e-phone" name="hs-field-4" autocomplete="one-time-code" />
+      <label class="field-label">Address</label>
+      <input type="text" id="e-address" name="hs-field-5" autocomplete="one-time-code" />
+      <label class="field-label">Location Link</label>
+      <input type="text" id="e-link" placeholder="Paste Google Maps link" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeEdit()">Cancel</button>
+        <button class="btn btn-success" onclick="saveCustomer()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="item-modal" class="modal hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <h3 id="i-title" style="margin-bottom:12px;"></h3>
+      <label class="field-label">Item Name</label>
+      <input type="text" id="i-name" autocomplete="off" />
+      <label class="field-label">Category</label>
+      <input type="text" id="i-cat" autocomplete="off" />
+      <label class="field-label">Price (PKR)</label>
+      <input type="number" id="i-price" min="0" />
+      <label class="field-label">Item Picture</label>
+      <div style="margin:4px 0 12px;">
+        <button type="button" class="btn pic-icon-btn pic-wide" id="i-pic-btn" aria-expanded="false" onclick="toggleEditPicBox()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M3 16l5-5 5 5M10.5 18.5L16 13l5 5"/></svg> Insert Picture</button>
+        <div id="i-pic-box" class="pic-box inline hidden">
+          <div id="i-thumb" class="pic-thumb hidden">
+            <img id="i-preview" alt="Item picture" />
+            <button type="button" aria-label="Remove picture" onclick="removeImage()">&times;</button>
+          </div>
+          <button type="button" class="pic-add" onclick="document.getElementById('i-file').click()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Add images
+          </button>
+          <input type="file" id="i-file" accept="image/*" class="hidden" onchange="pickImage(this)" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeItemEdit()">Cancel</button>
+        <button class="btn btn-success" onclick="saveItem()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="order-modal" class="modal hidden">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <div id="order-detail"></div>
+      <div class="od-actions">
+        <button class="btn btn-secondary" onclick="closeOrder()">Close</button>
+        <button class="btn" onclick="printReceipt(pendingList.find(o => String(o.id) === openOrderId))">Print</button>
+        <button class="btn btn-success" onclick="sendWhatsApp(pendingList.find(o => String(o.id) === openOrderId))">WhatsApp</button>
+        <button class="btn btn-danger" onclick="handIn(openOrderId)">Hand In</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wa-modal" class="modal hidden">
+    <div class="modal-box" style="max-width:320px;">
+      <h3 style="margin-bottom:12px;">Send on WhatsApp</h3>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-success" onclick="openWhatsApp('app')">WhatsApp App</button>
+        <button class="btn btn-success" onclick="openWhatsApp('web')">WhatsApp Web</button>
+        <button class="btn btn-secondary" onclick="closeWhatsApp()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THERMAL PRINT RECEIPT AREA -->
+  <div id="print-area"></div>
+
+  <script>
+    const SUPABASE_URL = "https://ddhicpyzhisrphdwusud.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_q7_TD8fc3jq-71K5M2DZYQ_boa5neEA";
+    // "Keep me logged in" off: the session ends when the browser is closed
+    const keepLogin = () => localStorage.getItem('hs_keep') !== 'false';
+    const authStorage = {
+      getItem: key => sessionStorage.getItem(key) ?? localStorage.getItem(key),
+      setItem: (key, value) => {
+        (keepLogin() ? sessionStorage : localStorage).removeItem(key);
+        (keepLogin() ? localStorage : sessionStorage).setItem(key, value);
+      },
+      removeItem: key => { localStorage.removeItem(key); sessionStorage.removeItem(key); }
+    };
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: authStorage } });
+
+    // Sidebar: opens via 3-line button, auto-closes on mouseleave or outside click
+    const sidebar = document.getElementById('sidebar');
+    function toggleSidebar() { sidebar.classList.toggle('open'); }
+    function closeSidebar() { sidebar.classList.remove('open'); }
+    sidebar.addEventListener('mouseleave', closeSidebar);
+    document.addEventListener('click', e => { if (!sidebar.contains(e.target)) closeSidebar(); });
+
+    // Theme: the login page follows the device; the app remembers your choice
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const systemTheme = () => systemDark.matches ? 'dark' : 'light';
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('light', theme === 'light');
+      document.getElementById('theme-btn').setAttribute('aria-checked', theme !== 'light');
+    }
+    function toggleTheme() {
+      const theme = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem('theme', theme);
+      applyTheme(theme);
+    }
+    applyTheme(systemTheme());
+    systemDark.addEventListener('change', () => {
+      const onLogin = !document.getElementById('login-view').classList.contains('hidden');
+      if (onLogin || !localStorage.getItem('theme')) applyTheme(systemTheme());
+    });
+
+    let menuList = [];
+    let customersList = [];
+    let cart = [];
+    let selectedCategory = 'All';
+    let adminCategory = 'All';
+    let orderType = 'Takeaway';
+    let discountType = localStorage.getItem('hs_disc_type') === 'percent' ? 'percent' : 'pkr';
+    let editingCustomerId = null;
+
+    function setOrderType(type) {
+      orderType = type;
+      hideNameSuggestions();
+      document.querySelectorAll('.order-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      const delivery = type === 'Delivery';
+      document.getElementById('phone-box').classList.toggle('hidden', !delivery);
+      document.getElementById('address-box').classList.toggle('hidden', !delivery);
+      const name = document.getElementById('cust-name');
+      name.placeholder = delivery ? 'Customer Name' : 'Walk-in Customer';
+      if (!delivery) {
+        const phone = document.getElementById('cust-phone');
+        // Do not carry delivery customer details into Takeaway / Dine-in
+        if (phone.value) name.value = '';
+        phone.value = '';
+        document.getElementById('cust-address').value = '';
+        setLink('');
+      }
+    }
+
+    function toggleLink() {
+      const box = document.getElementById('cust-link');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) box.focus();
+    }
+
+    // Show the link box only when there is a link
+    function setLink(value) {
+      const box = document.getElementById('cust-link');
+      box.value = value || '';
+      box.classList.toggle('hidden', !box.value);
+    }
+
+    function setDiscountType(type) {
+      discountType = type;
+      localStorage.setItem('hs_disc_type', type);
+      document.getElementById('disc-pkr').classList.toggle('active', type === 'pkr');
+      document.getElementById('disc-percent').classList.toggle('active', type === 'percent');
+      document.getElementById('discount-label').textContent =
+        type === 'percent' ? 'Discount (%)' : 'Discount Amount (PKR)';
+      renderCart();
+    }
+
+    function saveDiscount() {
+      if (editingOrderId) return;
+      localStorage.setItem('hs_disc_val', document.getElementById('discount').value || '0');
+    }
+
+    function loadDiscountPrefs() {
+      const savedVal = localStorage.getItem('hs_disc_val');
+      if (savedVal !== null) document.getElementById('discount').value = savedVal;
+      setDiscountType(discountType);
+    }
+
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) startApp();
+    });
+
+    async function login() {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-pass').value;
+      localStorage.setItem('hs_keep', document.getElementById('keep-login').checked);
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('login-err').innerText = error.message;
+      } else {
+        startApp();
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function startApp() {
+      applyTheme(localStorage.getItem('theme') || systemTheme());
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      setOrderType(orderType);
+      loadDiscountPrefs();
+      loadMenu();
+      loadOrders();
+      loadCustomers();
+      loadPending();
+      renderCart();
+    }
+
+    function showTab(tab) {
+      closeSidebar();
+      lockCategories();
+      document.body.classList.remove('bill-open');
+      ['pos', 'orders', 'customers', 'menu'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.remove('active');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('nav-' + tab).classList.add('active');
+    }
+
+    // --- MENU FUNCTIONS ---
+    async function loadMenu() {
+      await loadCategoryOrder();
+      const { data } = await sb.from('menu_items').select('*').order('created_at', { ascending: true });
+      menuList = data || [];
+      renderMenu();
+      renderAdminMenu();
+    }
+
+    // --- CATEGORY ORDER (drag on a computer, saved for every device) ---
+    let categoryOrder = [];
+    let lockCategories = () => {};
+
+    async function loadCategoryOrder() {
+      const { data } = await sb.from('app_settings').select('value').eq('key', 'category_order').maybeSingle();
+      if (data) categoryOrder = data.value || [];
+      const items = await sb.from('app_settings').select('value').eq('key', 'item_order').maybeSingle();
+      if (items.data) itemOrder = items.data.value || [];
+    }
+
+    function sortCategories(names) {
+      const rank = name => categoryOrder.includes(name) ? categoryOrder.indexOf(name) : categoryOrder.length;
+      return [...names].sort((a, b) => rank(a) - rank(b));
+    }
+
+    // Products follow the same order as the category buttons
+    function sortByCategory(items) {
+      const catOf = item => (item.category || 'General').trim() || 'General';
+      const order = sortCategories([...new Set(menuList.map(catOf))]);
+      // Inside a category: the dragged order, new items at the end
+      const rank = item => itemOrder.includes(String(item.id)) ? itemOrder.indexOf(String(item.id)) : itemOrder.length;
+      return [...items].sort((a, b) => order.indexOf(catOf(a)) - order.indexOf(catOf(b)) || rank(a) - rank(b));
+    }
+
+    let itemOrder = [];
+
+    // Items can be moved only inside their own category
+    async function moveItem(from, to) {
+      const list = sortByCategory(menuList);
+      const start = list.findIndex(i => String(i.id) === from);
+      const end = list.findIndex(i => String(i.id) === to);
+      if (start < 0 || end < 0 || start === end) return;
+      if ((list[start].category || 'General').trim() !== (list[end].category || 'General').trim()) return;
+      list.splice(end, 0, list.splice(start, 1)[0]);
+
+      const previous = itemOrder;
+      itemOrder = list.map(i => String(i.id));
+      renderMenu();
+      renderAdminMenu();
+
+      const { error } = await sb.from('app_settings').upsert({ key: 'item_order', value: itemOrder });
+      if (error) {
+        itemOrder = previous;
+        renderMenu();
+        renderAdminMenu();
+        alert('Item order not saved: ' + error.message);
+      }
+    }
+
+    // Item rows are draggable while the pencil is active
+    function markRows() {
+      const active = document.getElementById('admin-category-tabs').classList.contains('arranging');
+      const body = document.getElementById('admin-menu-tbody');
+      body.classList.toggle('arranging', active);
+      body.querySelectorAll('tr[data-id]').forEach(row => { row.draggable = active; });
+    }
+
+    function enableItemDrag() {
+      const body = document.getElementById('admin-menu-tbody');
+      let dragged = null;
+      new MutationObserver(markRows).observe(body, { childList: true });
+      body.addEventListener('dragstart', e => {
+        dragged = e.target.closest('tr[data-id]')?.dataset.id;
+        e.dataTransfer.setData('text/plain', dragged || '');
+      });
+      body.addEventListener('dragover', e => { if (dragged) e.preventDefault(); });
+      body.addEventListener('drop', e => {
+        e.preventDefault();
+        const target = e.target.closest('tr[data-id]');
+        if (dragged && target) moveItem(dragged, target.dataset.id);
+        dragged = null;
+      });
+      body.addEventListener('dragend', () => { dragged = null; });
+    }
+    enableItemDrag();
+
+    async function moveCategory(from, to) {
+      const names = sortCategories([...new Set(menuList.map(i => (i.category || 'General').trim() || 'General'))]);
+      const start = names.indexOf(from);
+      const end = names.indexOf(to);
+      if (start < 0 || end < 0 || start === end) return;
+      names.splice(end, 0, names.splice(start, 1)[0]);
+
+      const previous = categoryOrder;
+      categoryOrder = names;
+      renderMenu();
+      renderAdminMenu();
+
+      const { error } = await sb.from('app_settings').upsert({ key: 'category_order', value: names });
+      if (error) {
+        categoryOrder = previous;
+        renderMenu();
+        renderAdminMenu();
+        alert('Category order not saved: ' + error.message);
+      }
+    }
+
+    function enableCategoryDrag(barId) {
+      // Computers only: phones just show the saved order
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const bar = document.getElementById(barId);
+      const nameOf = el => el.closest('.cat-btn')?.textContent.trim().replace(/\s*\(\d+\)$/, '');
+      let dragged = null;
+
+      // Locked by default, so a category cannot be moved by accident
+      const svg = d => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'edit-btn arrange-btn';
+      let arranging = false;
+
+      const markButtons = () => {
+        bar.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.draggable = arranging && nameOf(btn) !== 'All';
+        });
+        // Rendering replaces the buttons, so put the pencil back at the end
+        if (bar.lastElementChild !== editButton) bar.appendChild(editButton);
+      };
+      const setArranging = value => {
+        arranging = value;
+        bar.classList.toggle('arranging', value);
+        markRows();
+        editButton.title = value ? 'Done' : 'Arrange categories and items';
+        editButton.setAttribute('aria-label', editButton.title);
+        editButton.innerHTML = svg(value ? 'M20 6 9 17l-5-5' : 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z');
+        markButtons();
+      };
+      editButton.onclick = () => setArranging(!arranging);
+      lockCategories = () => setArranging(false);
+      new MutationObserver(markButtons).observe(bar, { childList: true });
+      setArranging(false);
+
+      bar.addEventListener('dragstart', e => {
+        dragged = nameOf(e.target);
+        e.dataTransfer.setData('text/plain', dragged);
+      });
+      bar.addEventListener('dragover', e => { if (dragged) e.preventDefault(); });
+      bar.addEventListener('drop', e => {
+        e.preventDefault();
+        const target = e.target.closest('.cat-btn');
+        if (dragged && target) moveCategory(dragged, nameOf(target));
+        dragged = null;
+      });
+      bar.addEventListener('dragend', () => { dragged = null; });
+    }
+    enableCategoryDrag('admin-category-tabs');
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderMenu();
+    }
+
+    function renderCategoryTabs() {
+      const counts = {};
+      menuList.forEach(item => {
+        const cat = (item.category || 'General').trim() || 'General';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+      const categories = ['All', ...sortCategories(Object.keys(counts))];
+      if (!categories.includes(selectedCategory)) selectedCategory = 'All';
+
+      document.getElementById('category-tabs').innerHTML = categories.map(cat => {
+        const count = cat === 'All' ? menuList.length : (counts[cat] || 0);
+        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button type="button" class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${safeCat}')">${cat} (${count})</button>`;
+      }).join('');
+    }
+
+    function renderMenu() {
+      renderCategoryTabs();
+      const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
+      const filtered = menuList.filter(item => {
+        const itemCat = (item.category || 'General').trim() || 'General';
+        return (selectedCategory === 'All' || itemCat === selectedCategory) &&
+          (!q || item.name.toLowerCase().includes(q) || itemCat.toLowerCase().includes(q));
+      });
+
+      document.getElementById('pos-menu').innerHTML = sortByCategory(filtered).map(item => `
+        <div class="menu-card">
+          ${item.image_url ? `<img class="item-img" src="${item.image_url}" alt="">` : '<div class="item-img">Item Image</div>'}
+          <div class="item-title">${item.name}</div>
+          <div class="item-cat">${item.category || 'General'}</div>
+          <div class="item-price">Rs. ${item.price}</div>
+          <button class="add-cart-btn" onclick="addToCartById('${item.id}')">Add to Cart</button>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No items found.</p>';
+    }
+
+    function setAdminCategory(cat) {
+      adminCategory = cat;
+      renderAdminMenu();
+    }
+
+    function renderAdminMenu() {
+      const catOf = item => (item.category || 'General').trim() || 'General';
+      const categories = ['All', ...sortCategories([...new Set(menuList.map(catOf))])];
+      if (!categories.includes(adminCategory)) adminCategory = 'All';
+
+      document.getElementById('admin-category-tabs').replaceChildren(...categories.map(cat => {
+        const btn = document.createElement('button');
+        const count = cat === 'All' ? menuList.length : menuList.filter(i => catOf(i) === cat).length;
+        btn.type = 'button';
+        btn.className = 'cat-btn' + (cat === adminCategory ? ' active' : '');
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => setAdminCategory(cat);
+        return btn;
+      }));
+
+      const q = (document.getElementById('search-admin')?.value || '').trim().toLowerCase();
+      const rows = menuList.filter(item =>
+        (adminCategory === 'All' || catOf(item) === adminCategory) &&
+        (!q || item.name.toLowerCase().includes(q) || catOf(item).toLowerCase().includes(q))
+      );
+
+      document.getElementById('admin-menu-tbody').innerHTML = sortByCategory(rows).map(item => `
+        <tr data-id="${item.id}">
+          <td>${item.name}</td>
+          <td>${item.category}</td>
+          <td>Rs. ${item.price}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="openItemEdit('${item.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${item.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function addMenuItem() {
+      const name = document.getElementById('m-name').value.trim();
+      const category = document.getElementById('m-cat').value.trim() || 'General';
+      const price = Number(document.getElementById('m-price').value);
+      if (!name || !price) return alert('Name and price are required!');
+      const fileInput = document.getElementById('m-file');
+      let image_url = null;
+      if (fileInput.files[0]) {
+        image_url = await resizeImage(fileInput.files[0]);
+        if (!image_url) return;
+      }
+      const { error } = await sb.from('menu_items').insert([{ name, category, price, image_url }]);
+      if (error) return alert('Error: ' + error.message);
+      clearPic();
+      document.getElementById('pic-box').classList.add('hidden');
+      document.getElementById('pic-btn').setAttribute('aria-expanded', 'false');
+      document.getElementById('m-name').value = '';
+      document.getElementById('m-price').value = '';
+      loadMenu();
+    }
+
+    function togglePicBox() {
+      const hidden = document.getElementById('pic-box').classList.toggle('hidden');
+      document.getElementById('pic-btn').setAttribute('aria-expanded', String(!hidden));
+    }
+
+    function previewPic() {
+      const file = document.getElementById('m-file').files[0];
+      const img = document.getElementById('m-preview');
+      if (img.src) URL.revokeObjectURL(img.src);
+      if (file) img.src = URL.createObjectURL(file);
+      else img.removeAttribute('src');
+      document.getElementById('pic-thumb').classList.toggle('hidden', !file);
+    }
+
+    function clearPic() {
+      document.getElementById('m-file').value = '';
+      previewPic();
+    }
+
+    // Clicking anywhere else closes the picture box
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.pic-wrap')) {
+        document.getElementById('pic-box').classList.add('hidden');
+        document.getElementById('pic-btn').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    let editingItemId = null;
+    let editingImage = null;
+
+    function toggleEditPicBox(open) {
+      const box = document.getElementById('i-pic-box');
+      if (open === undefined) box.classList.toggle('hidden');
+      else box.classList.toggle('hidden', !open);
+      document.getElementById('i-pic-btn').setAttribute('aria-expanded', String(!box.classList.contains('hidden')));
+    }
+
+    function showPreview() {
+      const img = document.getElementById('i-preview');
+      document.getElementById('i-thumb').classList.toggle('hidden', !editingImage);
+      if (editingImage) img.src = editingImage;
+    }
+
+    function openItemEdit(id) {
+      const item = menuList.find(m => String(m.id) === id);
+      if (!item) return;
+      editingItemId = id;
+      editingImage = item.image_url || null;
+      document.getElementById('i-title').textContent = 'Edit Item';
+      document.getElementById('i-name').value = item.name;
+      document.getElementById('i-cat').value = item.category || '';
+      document.getElementById('i-price').value = item.price;
+      document.getElementById('i-file').value = '';
+      showPreview();
+      toggleEditPicBox(false);
+      document.getElementById('item-modal').classList.remove('hidden');
+    }
+
+    function closeItemEdit() {
+      document.getElementById('item-modal').classList.add('hidden');
+    }
+
+    function removeImage() {
+      editingImage = null;
+      document.getElementById('i-file').value = '';
+      showPreview();
+    }
+
+    // Resize large pictures (max 500px) to keep the POS fast
+    async function resizeImage(file) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 500 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.8);
+      } catch {
+        alert('Could not open this file as a picture. Please try a JPG or PNG.');
+        return null;
+      }
+    }
+
+    async function pickImage(input) {
+      if (!input.files[0]) return;
+      const image = await resizeImage(input.files[0]);
+      if (!image) return;
+      editingImage = image;
+      showPreview();
+    }
+
+    async function saveItem() {
+      const name = document.getElementById('i-name').value.trim();
+      const category = document.getElementById('i-cat').value.trim() || 'General';
+      const price = Number(document.getElementById('i-price').value);
+      if (!name) return alert('Please enter the item name!');
+      if (!price || price < 0) return alert('Please enter a valid price!');
+      const { data, error } = await sb.from('menu_items').update({ name, category, price, image_url: editingImage }).eq('id', editingItemId).select();
+      if (error) return alert('Error: ' + error.message);
+      if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
+      closeItemEdit();
+      loadMenu();
+    }
+
+    async function deleteMenuItem(id) {
+      if (confirm('Delete this item?')) {
+        await sb.from('menu_items').delete().eq('id', id);
+        loadMenu();
+      }
+    }
+
+    // --- CART & BILLING ---
+    // The picture is not saved with the cart / order
+    function addToCartById(id) {
+      const found = menuList.find(m => String(m.id) === id);
+      if (!found) return;
+      const { image_url, ...item } = found;
+      addToCart(item);
+    }
+
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function getDiscountAmount(subtotal) {
+      const val = Math.max(0, Number(document.getElementById('discount').value) || 0);
+      if (discountType === 'percent') return Math.min(subtotal, Math.round((subtotal * Math.min(100, val)) / 100));
+      return Math.min(subtotal, val);
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cart-items');
+      let subtotal = 0;
+      el.innerHTML = cart.map(c => {
+        subtotal += c.price * c.qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${c.name}</strong><br>
+              <small style="color:var(--muted);">Rs. ${c.price} × ${c.qty}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${c.id}', -1)">-</button>
+              <span>${c.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="cart-empty">Cart is empty</div>';
+
+      const discount = getDiscountAmount(subtotal);
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal}`;
+      document.getElementById('cart-discount').innerText = `- Rs. ${discount}`;
+      document.getElementById('cart-total').innerText = `Rs. ${total}`;
+      const bar = document.getElementById('view-bill');
+      bar.innerText = `View Bill (${cart.reduce((n, c) => n + c.qty, 0)}) - Rs. ${total}`;
+    }
+
+    function fillCustomer() {
+      const phone = document.getElementById('cust-phone').value.trim();
+      const found = customersList.find(c => c.phone === phone);
+      if (!found) return;
+      document.getElementById('cust-name').value = found.name || '';
+      if (found.address) document.getElementById('cust-address').value = found.address;
+      if (found.location_link) setLink(found.location_link);
+    }
+
+    function showSuggestions() {
+      const q = document.getElementById('cust-phone').value.trim().toLowerCase();
+      const box = document.getElementById('suggest-list');
+      if (q.length < 6) return box.classList.add('hidden');
+      const matches = customersList.filter(c => c.phone !== q && (c.phone || '').includes(q)).slice(0, 4);
+      if (!matches.length) return box.classList.add('hidden');
+      box.innerHTML = matches.map(c => `<div class="suggest-item" onmousedown="pickCustomer('${c.id}')"><span>${c.name || 'Customer'}</span><small>${c.phone}</small></div>`).join('');
+      box.classList.remove('hidden');
+    }
+
+    // Delivery only: suggest saved customers after 3 letters of the name
+    function showNameSuggestions() {
+      const q = document.getElementById('cust-name').value.trim().toLowerCase();
+      const box = document.getElementById('name-suggest-list');
+      const matches = orderType !== 'Delivery' || q.length < 3 ? [] :
+        customersList.filter(c => (c.name || '').toLowerCase().includes(q)).slice(0, 4);
+
+      box.replaceChildren(...matches.map(c => {
+        const row = document.createElement('div');
+        row.className = 'suggest-item';
+        const name = document.createElement('span');
+        name.textContent = c.name;
+        const phone = document.createElement('small');
+        phone.textContent = c.phone;
+        row.append(name, phone);
+        row.onmousedown = () => pickCustomer(String(c.id));
+        return row;
+      }));
+      box.classList.toggle('hidden', !matches.length);
+    }
+
+    function hideNameSuggestions() {
+      document.getElementById('name-suggest-list').classList.add('hidden');
+    }
+
+    function pickCustomer(id) {
+      hideNameSuggestions();
+      const c = customersList.find(x => String(x.id) === id);
+      if (!c) return;
+      document.getElementById('cust-phone').value = c.phone || '';
+      document.getElementById('cust-name').value = c.name || '';
+      document.getElementById('cust-address').value = c.address || '';
+      setLink(c.location_link);
+      document.getElementById('suggest-list').classList.add('hidden');
+    }
+
+    async function completeOrder() {
+      if (cart.length === 0) return alert('The bill is empty!');
+      const customer_name = document.getElementById('cust-name').value.trim() || 'Walk-in';
+      const customer_phone = document.getElementById('cust-phone').value.trim();
+      const customer_address = document.getElementById('cust-address').value.trim();
+      const payment_method = document.getElementById('pay-method').value;
+      const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const discount = getDiscountAmount(subtotal);
+      const total = Math.max(0, subtotal - discount);
+
+      if (customer_phone) {
+        const existing = customersList.find(c => c.phone === customer_phone);
+        const payload = { name: customer_name, phone: customer_phone, address: customer_address || existing?.address || '', location_link: document.getElementById('cust-link').value.trim() || existing?.location_link || '' };
+        await sb.from('customers').upsert([payload], { onConflict: 'phone' });
+      }
+
+      const fields = { customer_name, customer_phone, order_type: orderType, payment_method, discount, total, items: cart, ...(customer_address && { customer_address }) };
+      if (editingOrderId && !customer_address && editingHadAddress) fields.customer_address = null;
+      const { data, error } = editingOrderId
+        ? await sb.from('orders').update(fields).eq('id', editingOrderId).select().single()
+        : await sb.from('orders').insert([fields]).select().single();
+
+      if (error) return alert('Error: ' + error.message);
+
+      document.body.classList.remove('bill-open');
+      printReceipt(data);
+      if (editingOrderId) endEdit();
+      else clearBill();
+      loadOrders();
+      loadCustomers();
+      loadPending();
+    }
+
+    // --- EDIT A PENDING ORDER ---
+    let editingOrderId = null;
+    let editingHadAddress = false;
+    const pencil = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="m14 6 3 3"/></svg>';
+
+    function clearBill() {
+      cart = [];
+      ['cust-name', 'cust-phone', 'cust-address'].forEach(f => document.getElementById(f).value = '');
+      setLink('');
+      renderCart();
+    }
+
+    function setEditLabels(receipt) {
+      document.getElementById('bill-title').textContent = receipt ? `Editing Order #${receipt}` : 'Current Bill';
+      document.querySelector('.complete-sale-btn').textContent = receipt ? 'Update Order' : 'Complete Sale';
+      document.getElementById('cancel-edit').classList.toggle('hidden', !receipt);
+    }
+
+    function editOrder(id) {
+      const o = pendingList.find(x => String(x.id) === String(id));
+      if (!o) return;
+      if (!editingOrderId && cart.length && !confirm('The current bill will be cleared. Continue?')) return;
+      closeOrder();
+      clearBill();
+      editingOrderId = o.id;
+      editingHadAddress = !!o.customer_address;
+      setOrderType(o.order_type);
+      document.getElementById('cust-name').value = o.customer_name === 'Walk-in' ? '' : o.customer_name || '';
+      document.getElementById('cust-phone').value = o.customer_phone || '';
+      document.getElementById('cust-address').value = o.customer_address || '';
+      setLink(customersList.find(c => o.customer_phone && c.phone === o.customer_phone)?.location_link);
+      document.getElementById('pay-method').value = o.payment_method;
+      // Saved discount is an amount in PKR
+      discountType = 'pkr';
+      document.getElementById('disc-pkr').classList.add('active');
+      document.getElementById('disc-percent').classList.remove('active');
+      document.getElementById('discount-label').textContent = 'Discount Amount (PKR)';
+      document.getElementById('discount').value = o.discount || 0;
+      cart = o.items.map(i => ({ ...i }));
+      setEditLabels(o.receipt_no);
+      renderCart();
+      document.body.classList.add('bill-open');
+    }
+
+    function endEdit() {
+      editingOrderId = null;
+      setEditLabels(null);
+      clearBill();
+      discountType = localStorage.getItem('hs_disc_type') === 'percent' ? 'percent' : 'pkr';
+      document.getElementById('discount').value = 0;
+      loadDiscountPrefs();
+      setOrderType('Takeaway');
+      document.body.classList.remove('bill-open');
+    }
+
+    // --- PENDING ORDERS (left side of POS) ---
+    let pendingList = [];
+    let openOrderId = null;
+
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+
+    function elapsed(date) {
+      const min = Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000));
+      if (min < 1) return 'Just now';
+      if (min < 60) return `${min} min`;
+      return `${Math.floor(min / 60)} h ${min % 60} min`;
+    }
+
+    async function loadPending() {
+      const { data, error } = await sb.from('orders').select('*').is('handed_at', null).order('created_at', { ascending: true });
+      if (error) {
+        document.getElementById('tab-pos').classList.remove('no-pending');
+        document.getElementById('pending-list').innerHTML = `<small style="color:var(--danger);">${esc(error.message)}</small>`;
+        return;
+      }
+      pendingList = data || [];
+      renderPending();
+    }
+
+    function renderPending() {
+      document.getElementById('tab-pos').classList.toggle('no-pending', !pendingList.length);
+      document.getElementById('pending-count').textContent = `(${pendingList.length})`;
+      document.getElementById('pending-list').innerHTML = pendingList.map(o => `
+        <div class="pending-card" onclick="openOrder('${o.id}')">
+          <div>
+            <strong>#${o.receipt_no}</strong>
+            <small>${esc(o.order_type)}</small>
+            <span class="pending-time">${elapsed(o.created_at)}</span>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); handIn('${o.id}')">Hand In</button>
+          </div>
+        </div>
+      `).join('') || '<small style="color:var(--muted);">No pending orders</small>';
+    }
+
+    function openOrder(id) {
+      const o = pendingList.find(x => String(x.id) === id);
+      if (!o) return;
+      openOrderId = id;
+      const row = (a, b) => `<div class="detail-row"><span>${a}</span><span style="text-align:right;">${b}</span></div>`;
+      document.getElementById('order-detail').innerHTML =
+        `<div class="od-head"><div><h3>Order #${o.receipt_no}</h3><small>${formatDate(o.created_at)} (${elapsed(o.created_at)})</small></div>` +
+        `<button type="button" class="edit-btn" title="Edit order" aria-label="Edit order" onclick="editOrder('${o.id}')">${pencil}</button></div>` +
+        '<div class="od-box">' +
+        row('Type', esc(o.order_type)) +
+        row('Payment', esc(o.payment_method)) +
+        row('Customer', esc(o.customer_name)) +
+        (o.customer_phone ? row('Contact', esc(o.customer_phone)) : '') +
+        (o.customer_address ? row('Address', esc(o.customer_address)) : '') +
+        '</div><div class="od-box od-items">' +
+        o.items.map(i => row(`${i.qty}x ${esc(i.name)}`, `Rs. ${i.price * i.qty}`)).join('') +
+        '</div>' +
+        (o.discount > 0 ? row('Discount', `- Rs. ${o.discount}`) : '') +
+        `<div class="od-total"><span>Total</span><span>Rs. ${o.total}</span></div>`;
+      document.getElementById('order-modal').classList.remove('hidden');
+    }
+
+    function closeOrder() {
+      openOrderId = null;
+      document.getElementById('order-modal').classList.add('hidden');
+    }
+
+    async function setHandedAt(id, value) {
+      const { data, error } = await sb.from('orders').update({ handed_at: value }).eq('id', id).select();
+      if (error) return alert('Error: ' + error.message);
+      if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
+      if (String(editingOrderId) === String(id)) endEdit();
+      closeOrder();
+      loadPending();
+      loadOrders();
+    }
+
+    const handIn = id => setHandedAt(id, new Date().toISOString());
+    // Undo an accidental hand in
+    const reopenOrder = id => setHandedAt(id, null);
+
+    // Auto-refresh elapsed time and orders from other devices
+    setInterval(() => {
+      if (!document.getElementById('app-view').classList.contains('hidden')) loadPending();
+    }, 15000);
+
+    // --- ORDERS & RECEIPTS ---
+    async function loadOrders() {
+      const q = document.getElementById('search-order').value.trim().toLowerCase();
+      const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
+      const filtered = (data || []).filter(o =>
+        !q || String(o.receipt_no).includes(q) || (o.customer_phone || '').includes(q) || (o.customer_name || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('orders-tbody').innerHTML = filtered.map(o => `
+        <tr>
+          <td>#${o.receipt_no}</td>
+          <td>${formatDate(o.created_at)}</td>
+          <td>${o.customer_name}<br><small style="color:var(--muted);">${o.customer_phone || ''}</small></td>
+          <td>${o.order_type} / ${o.payment_method}</td>
+          <td><strong>Rs. ${o.total}</strong></td>
+          <td>
+            <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o).replace(/'/g, '&#39;')})'>Print</button>
+            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>
+            ${o.handed_at ? `<button class="btn btn-sm btn-secondary" onclick="reopenOrder('${o.id}')">Reopen Order</button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteOrder(id) {
+      if (confirm('Permanently delete this order?')) {
+        await sb.from('orders').delete().eq('id', id);
+        if (String(editingOrderId) === String(id)) endEdit();
+        loadOrders();
+        loadPending();
+      }
+    }
+
+    // --- CUSTOMERS ---
+    async function loadCustomers() {
+      const { data } = await sb.from('customers').select('*').order('created_at', { ascending: false });
+      customersList = data || [];
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('search-customer')?.value || '').trim().toLowerCase();
+      const rows = customersList.filter(c =>
+        !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.address || '').toLowerCase().includes(q)
+      );
+      document.getElementById('customers-tbody').innerHTML = rows.map(c => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.phone}</td>
+          <td>${c.address || ''}</td>
+          <td>
+            ${c.location_link ? `<button class="btn btn-sm btn-success" onclick="openLocation('${c.id}')">Open Location</button>` : ''}
+            <button class="btn btn-sm btn-secondary" onclick="openEdit('${c.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openLocation(id) {
+      const link = (customersList.find(x => String(x.id) === id)?.location_link || '').trim();
+      if (link) window.open(/^https?:\/\//i.test(link) ? link : 'https://' + link, '_blank', 'noopener');
+    }
+
+    function openEdit(id) {
+      const c = customersList.find(x => String(x.id) === id);
+      if (!c) return;
+      editingCustomerId = id;
+      document.getElementById('e-name').value = c.name || '';
+      document.getElementById('e-phone').value = c.phone || '';
+      document.getElementById('e-address').value = c.address || '';
+      document.getElementById('e-link').value = c.location_link || '';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEdit() {
+      editingCustomerId = null;
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    async function saveCustomer() {
+      if (!editingCustomerId) return;
+      const payload = {
+        name: document.getElementById('e-name').value.trim(),
+        phone: document.getElementById('e-phone').value.trim(),
+        address: document.getElementById('e-address').value.trim(),
+        location_link: document.getElementById('e-link').value.trim()
+      };
+      await sb.from('customers').update(payload).eq('id', editingCustomerId);
+      closeEdit();
+      loadCustomers();
+    }
+
+    async function deleteCustomer(id) {
+      if (confirm('Delete this customer?')) {
+        await sb.from('customers').delete().eq('id', id);
+        loadCustomers();
+      }
+    }
+
+    // Example: 30/Dec/26, 4:54 AM
+    function formatDate(value) {
+      const d = new Date(value);
+      const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+      const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      return `${String(d.getDate()).padStart(2, '0')}/${month}/${String(d.getFullYear()).slice(-2)}, ${time}`;
+    }
+
+    // --- THERMAL PRINT (58mm/80mm) ---
+    function printReceipt(o) {
+      const itemsHtml = o.items.map(i => `
+        <div class="r-row"><span>${i.qty}x ${i.name}</span><span>${i.price * i.qty}</span></div>
+      `).join('');
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="r-center"><strong class="r-title">HEAVY SP<svg class="r-chilli" viewBox="4 0 18 48" aria-label="I"><path d="M12 2C11 6 13 8 12 11" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M9.500 12C15.500 12 19.500 18.500 17.500 28.500C15.800 36.800 11.500 42.500 5.500 46C8.500 40.500 10.500 34.500 10.200 27.500C9.900 21.500 7.200 16.500 9.500 12Z" fill="#000"/></svg>CE</strong><br>Receipt #${o.receipt_no}<br>${formatDate(o.created_at)}</div>
+        <div class="r-line"></div>
+        <div>Customer: ${o.customer_name}</div>
+        ${o.customer_phone ? `<div>Contact Number: ${o.customer_phone}</div>` : ''}
+        ${o.customer_address ? `<div>Address: ${o.customer_address}</div>` : ''}
+        <div>Order Type: ${o.order_type}</div>
+        <div>Payment: ${o.payment_method}</div>
+        <div class="r-line"></div>
+        ${itemsHtml}
+        <div class="r-line"></div>
+        ${o.discount > 0 ? `<div class="r-row"><span>Discount</span><span>-${o.discount}</span></div>` : ''}
+        <div class="r-row"><strong>TOTAL</strong><strong>Rs. ${o.total}</strong></div>
+        <div class="r-line"></div>
+        <div class="r-center">Thank you for ordering!</div>
+      `;
+      window.print();
+    }
+
+    // --- WHATSAPP RECEIPT ---
+    // Same content and order as the printed receipt
+    function whatsAppText(o) {
+      const line = '-'.repeat(28);
+      const row = (a, b) => a + ' '.repeat(Math.max(1, 28 - a.length - String(b).length)) + b;
+      const body = [
+        `Receipt #${o.receipt_no}`,
+        formatDate(o.created_at),
+        line,
+        `Customer: ${o.customer_name}`,
+        o.customer_phone && `Contact Number: ${o.customer_phone}`,
+        o.customer_address && `Address: ${o.customer_address}`,
+        `Order Type: ${o.order_type}`,
+        `Payment: ${o.payment_method}`,
+        line,
+        ...o.items.map(i => row(`${i.qty}x ${i.name}`, i.price * i.qty)),
+        line,
+        o.discount > 0 && row('Discount', `-${o.discount}`),
+        row('TOTAL', `Rs. ${o.total}`),
+        line,
+        'Thank you for ordering!'
+      ].filter(Boolean).join('\n');
+      return '*HEAVY SPICE*\n```\n' + body + '\n```';
+    }
+
+    let whatsAppOrder = null;
+
+    function sendWhatsApp(o) {
+      whatsAppOrder = o;
+      document.getElementById('wa-modal').classList.remove('hidden');
+    }
+
+    function closeWhatsApp() {
+      document.getElementById('wa-modal').classList.add('hidden');
+    }
+
+    function openWhatsApp(target) {
+      const o = whatsAppOrder;
+      const phone = (o.customer_phone || '').replace(/\D/g, '').replace(/^0/, '92');
+      const query = (phone ? `phone=${phone}&` : '') + `text=${encodeURIComponent(whatsAppText(o))}`;
+      closeWhatsApp();
+      if (target === 'app') {
+        location.href = `whatsapp://send?${query}`;
+      } else {
+        window.open(`https://web.whatsapp.com/send?${query}`, '_blank');
+      }
+    }
+  </script>
+</body>
+</html>
