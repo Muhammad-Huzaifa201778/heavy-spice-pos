@@ -820,9 +820,9 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
         <span class="txt">Manage Customers</span>
       </button>
-      <button id="nav-menu" data-tip="Menu" aria-label="Menu" class="nav-btn" onclick="showTab('menu')">
+      <button id="nav-menu" data-tip="Manage Menu" aria-label="Manage Menu" class="nav-btn" onclick="showTab('menu')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="2"/><path d="M3 17a9 9 0 0 1 18 0Z"/><rect x="1" y="18.5" width="22" height="2.5" rx="1.25"/></svg>
-        <span class="txt">Menu</span>
+        <span class="txt">Manage Menu</span>
       </button>
       <button type="button" data-tip="Manage Payments" aria-label="Manage Payments" class="nav-btn" onclick="openPay()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
@@ -969,7 +969,7 @@
       <div id="tab-menu" class="panel-wrap hidden">
         <div class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
-            <h3>Admin Menu Manager</h3>
+            <h3>Manage Menu</h3>
             <input type="text" id="search-admin" placeholder="Search Item or Category..." style="width:280px; margin:0;" oninput="renderAdminMenu()" />
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
@@ -1698,6 +1698,7 @@
       if (error) return alert('Error: ' + error.message);
       if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
       closeItemEdit();
+      showSuccess();
       loadMenu();
     }
 
@@ -2092,6 +2093,15 @@
       document.getElementById('edit-modal').classList.add('hidden');
     }
 
+    // Small success popup that closes by itself
+    let successTimer;
+    function showSuccess() {
+      const pop = document.getElementById('success-pop');
+      pop.classList.add('show');
+      clearTimeout(successTimer);
+      successTimer = setTimeout(() => pop.classList.remove('show'), 1800);
+    }
+
     async function saveCustomer() {
       if (!editingCustomerId) return;
       const payload = {
@@ -2100,8 +2110,11 @@
         address: document.getElementById('e-address').value.trim(),
         location_link: document.getElementById('e-link').value.trim()
       };
-      await sb.from('customers').update(payload).eq('id', editingCustomerId);
+      const { data, error } = await sb.from('customers').update(payload).eq('id', editingCustomerId).select();
+      if (error) return alert('Error: ' + error.message);
+      if (!data.length) return alert('Not saved. Please check the update permission in Supabase.');
       closeEdit();
+      showSuccess();
       loadCustomers();
     }
 
@@ -2193,5 +2206,14 @@
       }
     }
   </script>
+  <div id="success-pop" role="status" aria-live="polite">
+    <span aria-hidden="true">✓</span>
+    <strong>Edit Successful</strong>
+  </div>
+  <style>
+    #success-pop { position: fixed; top: 50%; left: 50%; z-index: 9999; min-width: 220px; padding: 22px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 14px; background: var(--card); color: var(--text); border: 1px solid var(--border); box-shadow: 0 16px 48px rgba(0,0,0,.3); transform: translate(-50%,-50%); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; pointer-events: none; }
+    #success-pop.show { opacity: 1; visibility: visible; }
+    #success-pop span { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--green); color: #fff; font-size: 26px; font-weight: 700; }
+  </style>
 </body>
 </html>
