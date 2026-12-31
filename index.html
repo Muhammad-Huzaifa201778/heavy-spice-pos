@@ -1238,6 +1238,13 @@
       return [...names].sort((a, b) => rank(a) - rank(b));
     }
 
+    // Products follow the same order as the category buttons
+    function sortByCategory(items) {
+      const catOf = item => (item.category || 'General').trim() || 'General';
+      const order = sortCategories([...new Set(menuList.map(catOf))]);
+      return [...items].sort((a, b) => order.indexOf(catOf(a)) - order.indexOf(catOf(b)));
+    }
+
     async function moveCategory(from, to) {
       const names = sortCategories([...new Set(menuList.map(i => (i.category || 'General').trim() || 'General'))]);
       const start = names.indexOf(from);
@@ -1338,7 +1345,7 @@
           (!q || item.name.toLowerCase().includes(q) || itemCat.toLowerCase().includes(q));
       });
 
-      document.getElementById('pos-menu').innerHTML = filtered.map(item => `
+      document.getElementById('pos-menu').innerHTML = sortByCategory(filtered).map(item => `
         <div class="menu-card">
           ${item.image_url ? `<img class="item-img" src="${item.image_url}" alt="">` : '<div class="item-img">Item Image</div>'}
           <div class="item-title">${item.name}</div>
@@ -1375,7 +1382,7 @@
         (!q || item.name.toLowerCase().includes(q) || catOf(item).toLowerCase().includes(q))
       );
 
-      document.getElementById('admin-menu-tbody').innerHTML = rows.map(item => `
+      document.getElementById('admin-menu-tbody').innerHTML = sortByCategory(rows).map(item => `
         <tr>
           <td>${item.name}</td>
           <td>${item.category}</td>
