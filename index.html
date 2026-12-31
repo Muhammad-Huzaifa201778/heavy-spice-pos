@@ -557,6 +557,8 @@
     }
     /* Touch screens keep "hover" after a tap, so no tooltips there */
     .arrange-btn { margin-left: auto; }
+    #admin-menu-tbody.arranging tr[data-id] { cursor: grab; }
+    #admin-menu-tbody.arranging tr[data-id] td:first-child::before { content: '\2261'; margin-right: 10px; color: var(--accent); font-weight: 700; }
     .cat-bar.arranging .cat-btn[draggable="true"] { cursor: grab; border-style: dashed; border-color: var(--accent); }
     .cat-bar.arranging .arrange-btn { background: var(--green); }
     @media (hover: none) { [data-tip]::after, [data-tip]::before { display: none !important; } }
@@ -1231,6 +1233,8 @@
     async function loadCategoryOrder() {
       const { data } = await sb.from('app_settings').select('value').eq('key', 'category_order').maybeSingle();
       if (data) categoryOrder = data.value || [];
+      const items = await sb.from('app_settings').select('value').eq('key', 'item_order').maybeSingle();
+      if (items.data) itemOrder = items.data.value || [];
     }
 
     function sortCategories(names) {
@@ -1242,8 +1246,62 @@
     function sortByCategory(items) {
       const catOf = item => (item.category || 'General').trim() || 'General';
       const order = sortCategories([...new Set(menuList.map(catOf))]);
-      return [...items].sort((a, b) => order.indexOf(catOf(a)) - order.indexOf(catOf(b)));
+      // Inside a category: the dragged order, new items at the end
+      const rank = item => itemOrder.includes(String(item.id)) ? itemOrder.indexOf(String(item.id)) : itemOrder.length;
+      return [...items].sort((a, b) => order.indexOf(catOf(a)) - order.indexOf(catOf(b)) || rank(a) - rank(b));
     }
+
+    let itemOrder = [];
+
+    // Items can be moved only inside their own category
+    async function moveItem(from, to) {
+      const list = sortByCategory(menuList);
+      const start = list.findIndex(i => String(i.id) === from);
+      const end = list.findIndex(i => String(i.id) === to);
+      if (start < 0 || end < 0 || start === end) return;
+      if ((list[start].category || 'General').trim() !== (list[end].category || 'General').trim()) return;
+      list.splice(end, 0, list.splice(start, 1)[0]);
+
+      const previous = itemOrder;
+      itemOrder = list.map(i => String(i.id));
+      renderMenu();
+      renderAdminMenu();
+
+      const { error } = await sb.from('app_settings').upsert({ key: 'item_order', value: itemOrder });
+      if (error) {
+        itemOrder = previous;
+        renderMenu();
+        renderAdminMenu();
+        alert('Item order not saved: ' + error.message);
+      }
+    }
+
+    // Item rows are draggable while the pencil is active
+    function markRows() {
+      const active = document.getElementById('admin-category-tabs').classList.contains('arranging');
+      const body = document.getElementById('admin-menu-tbody');
+      body.classList.toggle('arranging', active);
+      body.querySelectorAll('tr[data-id]').forEach(row => { row.draggable = active; });
+    }
+
+    function enableItemDrag() {
+      const body = document.getElementById('admin-menu-tbody');
+      let dragged = null;
+      new MutationObserver(markRows).observe(body, { childList: true });
+      body.addEventListener('dragstart', e => {
+        dragged = e.target.closest('tr[data-id]')?.dataset.id;
+        e.dataTransfer.setData('text/plain', dragged || '');
+      });
+      body.addEventListener('dragover', e => { if (dragged) e.preventDefault(); });
+      body.addEventListener('drop', e => {
+        e.preventDefault();
+        const target = e.target.closest('tr[data-id]');
+        if (dragged && target) moveItem(dragged, target.dataset.id);
+        dragged = null;
+      });
+      body.addEventListener('dragend', () => { dragged = null; });
+    }
+    enableItemDrag();
 
     async function moveCategory(from, to) {
       const names = sortCategories([...new Set(menuList.map(i => (i.category || 'General').trim() || 'General'))]);
@@ -1290,7 +1348,8 @@
       const setArranging = value => {
         arranging = value;
         bar.classList.toggle('arranging', value);
-        editButton.title = value ? 'Done' : 'Arrange categories';
+        markRows();
+        editButton.title = value ? 'Done' : 'Arrange categories and items';
         editButton.setAttribute('aria-label', editButton.title);
         editButton.innerHTML = svg(value ? 'M20 6 9 17l-5-5' : 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z');
         markButtons();
@@ -1383,7 +1442,7 @@
       );
 
       document.getElementById('admin-menu-tbody').innerHTML = sortByCategory(rows).map(item => `
-        <tr>
+        <tr data-id="${item.id}">
           <td>${item.name}</td>
           <td>${item.category}</td>
           <td>Rs. ${item.price}</td>
