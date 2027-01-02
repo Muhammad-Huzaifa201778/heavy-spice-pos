@@ -1085,7 +1085,7 @@
       <div class="od-actions">
         <button class="btn btn-secondary" onclick="closeOrder()">Close</button>
         <button class="btn" onclick="printReceipt(pendingList.find(o => String(o.id) === openOrderId))">Print</button>
-        <button class="btn btn-success" onclick="sendWhatsApp(pendingList.find(o => String(o.id) === openOrderId))">WhatsApp</button>
+        <button id="order-wa" class="btn btn-success" onclick="sendWhatsApp(pendingList.find(o => String(o.id) === openOrderId))">WhatsApp</button>
         <button class="btn btn-danger" onclick="handIn(openOrderId)">Hand In</button>
       </div>
     </div>
@@ -1970,6 +1970,8 @@
       const o = pendingList.find(x => String(x.id) === id);
       if (!o) return;
       openOrderId = id;
+      // WhatsApp only when the order has a contact number
+      document.getElementById('order-wa').classList.toggle('hidden', !(o.customer_phone || '').trim());
       const row = (a, b) => `<div class="detail-row"><span>${a}</span><span style="text-align:right;">${b}</span></div>`;
       document.getElementById('order-detail').innerHTML =
         `<div class="od-head"><div><h3>Order #${o.receipt_no}</h3><small>${formatDate(o.created_at)} (${elapsed(o.created_at)})</small></div>` +
@@ -2029,7 +2031,7 @@
           <td><strong>Rs. ${o.total}</strong></td>
           <td>
             <button class="btn btn-sm" onclick='printReceipt(${JSON.stringify(o).replace(/'/g, '&#39;')})'>Print</button>
-            <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>
+            ${(o.customer_phone || '').trim() ? `<button class="btn btn-sm btn-success" onclick='sendWhatsApp(${JSON.stringify(o).replace(/'/g, '&#39;')})'>WhatsApp</button>` : ''}
             ${o.handed_at ? `<button class="btn btn-sm btn-secondary" onclick="reopenOrder('${o.id}')">Reopen Order</button>` : ''}
             <button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">Delete</button>
           </td>
